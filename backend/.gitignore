@@ -1,0 +1,20 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# 运行产物
+*.log
+logs/
+/data/
+
+# 本地覆盖配置（含密钥，勿提交）
+application-local.yml
+application-prod.yml

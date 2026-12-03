@@ -1,0 +1,90 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: learn-platform
+  datasource:
+    url: jdbc:h2:mem:learn;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 20
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+      continue-on-error: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jackson:
+    default-property-inclusion: non_null
+    date-format: yyyy-MM-dd'T'HH:mm:ssXXX
+    time-zone: Asia/Shanghai
+  mvc:
+    problemdetails:
+      enabled: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    # 生产关闭 SQL 明细日志，排障时按 traceId 动态开启
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+learn:
+  db:
+    type: h2
+  cache:
+    type: memory
+  sms:
+    provider: log
+  storage:
+    base-url: http://localhost:8080/files
+    secret: local-storage-secret
+    play-token-ttl: 2h
+  jwt:
+    secret: narwal-learn-platform-dev-secret-key-please-override
+    access-ttl: 2h
+    refresh-ttl: 7d
+  auth:
+    # 本地/测试：验证码随响应返回，生产必须为 false
+    expose-code: true
+    sms-code-ttl: 5m
+    sms-send-interval: 60s
+    sms-daily-limit: 10
+    sms-error-limit: 5
+    sms-lock-ttl: 10m
+  outbox:
+    relay-interval-ms: 1000
+    batch-size: 500
+    max-retry: 3
+  study:
+    heartbeat-min-delta-sec: 0
+    max-session-idle-hours: 4
+  task:
+    publish-batch-size: 500
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    root: INFO
+    com.narwal.learn: INFO

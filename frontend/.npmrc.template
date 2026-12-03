@@ -1,0 +1,22 @@
+# npm 私服配置模板
+# 用法：复制为项目根目录的 .npmrc
+#   Copy-Item .npmrc.template .npmrc
+# 注意：带 _authToken 的 .npmrc 不得提交到仓库，.gitignore 里加 .npmrc
+#
+# 本机已验证（2026-12-02）：
+#   - Nexus 3.38.1，HTTP 80 端口（443 未开放，不要用 https）
+#   - 匿名可读公共包（react 等），读不到 @narwal/* → 需要凭据
+
+registry=http://npm.narwaltech.com/repository/npm_group/
+
+# 若 @narwal scope 单独发布在另一个仓库，用 scope 级覆盖（按实际调整）
+# @narwal:registry=http://npm.narwaltech.com/repository/npm_group/
+
+# 凭据：从 IT / 前端团队获取 token 后填入，或用环境变量注入
+//npm.narwaltech.com/repository/npm_group/:_authToken=${NPM_TOKEN}
+
+# 允许 peer 依赖告警不阻断安装（团队组件库 peer 较宽）
+strict-peer-dependencies=false
+
+# 不要把 pnpm 的自动安装 node 版本打开，统一由 fnm 管
+# manage-package-manager-versions=false

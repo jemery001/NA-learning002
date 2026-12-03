@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>企业学习平台 · 需求文档与方案设计</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:#1f2328;background:#ffffff;font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.layout{display:flex;min-height:100vh}
+/* 侧栏 */
+.side{width:290px;flex:0 0 290px;background:#fafbfc;border-right:1px solid #e8eaed;
+  position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 0 40px}
+.brand{padding:0 22px 18px}
+.brand h1{font-size:16px;margin:0 0 4px;font-weight:650;letter-spacing:.2px}
+.brand .sub{font-size:12px;color:#8a9099}
+.switch{display:flex;gap:8px;padding:0 18px 16px}
+.switch button{flex:1;padding:9px 0;border:1px solid #dfe3e8;background:#fff;border-radius:8px;
+  font-size:13.5px;color:#4a5260;cursor:pointer;font-family:inherit;transition:.15s}
+.switch button:hover{border-color:#b9c2cf}
+.switch button.on{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600;
+  box-shadow:0 1px 3px rgba(37,99,235,.28)}
+.nav-title{font-size:11px;letter-spacing:.12em;color:#9aa1ab;text-transform:uppercase;
+  padding:10px 22px 6px;font-weight:600}
+.toc{list-style:none;margin:0;padding:0 12px}
+.toc li{margin:0}
+.toc a{display:block;padding:5px 10px;font-size:13px;color:#5a626e;text-decoration:none;
+  border-radius:6px;border-left:2px solid transparent;transition:.12s;line-height:1.5}
+.toc a:hover{background:#eef1f5;color:#1f2328}
+.toc a.active{background:#e8f0fe;color:#1a56db;font-weight:600;border-left-color:#2563eb}
+.toc .l3 a{padding-left:24px;font-size:12.5px;color:#79818d}
+/* 主体 */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);
+  border-bottom:1px solid #eceef1;padding:12px 48px;display:flex;align-items:center;gap:14px}
+.topbar .doc-name{font-size:14px;font-weight:600}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;background:#fff7e6;color:#a86400;
+  border:1px solid #ffe1a8;font-weight:500}
+.content{max-width:940px;padding:36px 48px 120px;width:100%}
+.doc{display:none}
+.doc.on{display:block}
+h1{font-size:27px;line-height:1.35;margin:0 0 10px;font-weight:700;letter-spacing:-.3px}
+h2{font-size:20px;margin:44px 0 14px;padding-bottom:9px;border-bottom:1px solid #eceef1;
+  font-weight:650;letter-spacing:-.2px;scroll-margin-top:70px}
+h3{font-size:16.5px;margin:30px 0 10px;font-weight:650;scroll-margin-top:70px}
+h4{font-size:14.5px;margin:22px 0 8px;font-weight:650;color:#333b46}
+p{margin:10px 0}
+strong{font-weight:650;color:#11161d}
+ul,ol{margin:10px 0;padding-left:24px}
+li{margin:5px 0}
+li>strong:first-child{color:#11161d}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:12.8px;
+  background:#f2f4f7;color:#b4315e;padding:1.5px 5px;border-radius:4px;border:1px solid #e8ebef}
+pre.code{background:#f8f9fb;border:1px solid #e8ebef;border-radius:10px;padding:16px 18px;
+  overflow-x:auto;margin:14px 0;line-height:1.6}
+pre.code code{background:none;border:none;padding:0;color:#2c3440;font-size:12.4px;white-space:pre}
+blockquote{margin:14px 0;padding:11px 16px;background:#f6f9ff;border-left:3px solid #7ba3f0;
+  border-radius:0 8px 8px 0;color:#3d4756;font-size:14px}
+blockquote p{margin:0}
+hr.rule{border:none;border-top:1px solid #eceef1;margin:34px 0}
+.table-wrap{overflow-x:auto;margin:14px 0;border:1px solid #e8ebef;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.4px;background:#fff}
+th{background:#f7f8fa;text-align:left;padding:10px 13px;font-weight:650;color:#39414d;
+  border-bottom:1px solid #e8ebef;white-space:nowrap;font-size:13px}
+td{padding:9px 13px;border-bottom:1px solid #f0f2f5;vertical-align:top;color:#3d4450}
+th:first-child,td:first-child{min-width:76px;word-break:keep-all}
+.nw{white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafbfc}
+.meta{font-size:13px;color:#8a9099;margin:0 0 26px;padding-bottom:18px;border-bottom:1px solid #f0f2f5}
+@media(max-width:1024px){
+  .side{display:none}
+  .content{padding:24px 20px 80px}
+  .topbar{padding:12px 20px}
+  h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">
+      <h1>企业学习平台</h1>
+      <div class="sub">酷学院自研替代 · 设计文档集</div>
+    </div>
+    <div class="switch"><button data-key="prd" data-name="需求文档 v1.1">需求文档 v1.1</button><button data-key="design" data-name="方案设计 v1.2">方案设计 v1.2</button></div>
+    <div class="nav-title" id="navTitle">目录</div>
+    <ul class="toc" data-key="prd" style="display:none"><li class="l2"><a href="#0-文档信息" data-target="0-文档信息">0. 文档信息</a></li><li class="l3"><a href="#0-1-修订记录" data-target="0-1-修订记录">0.1 修订记录</a></li><li class="l3"><a href="#0-2-相关文档" data-target="0-2-相关文档">0.2 相关文档</a></li><li class="l2"><a href="#1-项目概述" data-target="1-项目概述">1. 项目概述</a></li><li class="l3"><a href="#1-1-背景" data-target="1-1-背景">1.1 背景</a></li><li class="l3"><a href="#1-2-建设目标" data-target="1-2-建设目标">1.2 建设目标</a></li><li class="l3"><a href="#1-3-成功度量" data-target="1-3-成功度量">1.3 成功度量</a></li><li class="l3"><a href="#1-4-术语表" data-target="1-4-术语表">1.4 术语表</a></li><li class="l2"><a href="#2-用户与角色" data-target="2-用户与角色">2. 用户与角色</a></li><li class="l3"><a href="#2-1-用户画像" data-target="2-1-用户画像">2.1 用户画像</a></li><li class="l3"><a href="#2-2-角色权限矩阵" data-target="2-2-角色权限矩阵">2.2 角色权限矩阵</a></li><li class="l2"><a href="#3-业务流程" data-target="3-业务流程">3. 业务流程</a></li><li class="l3"><a href="#3-1-管理员主流程" data-target="3-1-管理员主流程">3.1 管理员主流程</a></li><li class="l3"><a href="#3-2-学员主流程" data-target="3-2-学员主流程">3.2 学员主流程</a></li><li class="l3"><a href="#3-3-登录与接入路径" data-target="3-3-登录与接入路径">3.3 登录与接入路径</a></li><li class="l2"><a href="#4-需求范围与优先级" data-target="4-需求范围与优先级">4. 需求范围与优先级</a></li><li class="l3"><a href="#4-1-本期范围-p0-必须交付" data-target="4-1-本期范围-p0-必须交付">4.1 本期范围（P0，必须交付）</a></li><li class="l3"><a href="#4-2-二期范围-p1" data-target="4-2-二期范围-p1">4.2 二期范围（P1）</a></li><li class="l3"><a href="#4-3-三期范围-p2-预留" data-target="4-3-三期范围-p2-预留">4.3 三期范围（P2，预留）</a></li><li class="l3"><a href="#4-4-明确不做" data-target="4-4-明确不做">4.4 明确不做</a></li><li class="l2"><a href="#5-功能需求" data-target="5-功能需求">5. 功能需求</a></li><li class="l3"><a href="#5-1-组织与账号管理-org" data-target="5-1-组织与账号管理-org">5.1 组织与账号管理（ORG）</a></li><li class="l3"><a href="#5-2-资源库-res" data-target="5-2-资源库-res">5.2 资源库（RES）</a></li><li class="l3"><a href="#5-3-课程-crs" data-target="5-3-课程-crs">5.3 课程（CRS）</a></li><li class="l3"><a href="#5-4-题库-qb" data-target="5-4-题库-qb">5.4 题库（QB）</a></li><li class="l3"><a href="#5-5-试卷与考试-exam" data-target="5-5-试卷与考试-exam">5.5 试卷与考试（EXAM）</a></li><li class="l3"><a href="#5-6-学习任务-task" data-target="5-6-学习任务-task">5.6 学习任务（TASK）</a></li><li class="l3"><a href="#5-7-学习过程-study" data-target="5-7-学习过程-study">5.7 学习过程（STUDY）</a></li><li class="l3"><a href="#5-8-数据报表-rpt" data-target="5-8-数据报表-rpt">5.8 数据报表（RPT）</a></li><li class="l3"><a href="#5-9-消息通知-msg" data-target="5-9-消息通知-msg">5.9 消息通知（MSG）</a></li><li class="l3"><a href="#5-10-移动端-h5-h5" data-target="5-10-移动端-h5-h5">5.10 移动端 H5（H5）</a></li><li class="l3"><a href="#5-11-系统管理-sys" data-target="5-11-系统管理-sys">5.11 系统管理（SYS）</a></li><li class="l3"><a href="#5-12-日志与埋点-log" data-target="5-12-日志与埋点-log">5.12 日志与埋点（LOG）</a></li><li class="l2"><a href="#6-关键业务规则" data-target="6-关键业务规则">6. 关键业务规则</a></li><li class="l3"><a href="#br-01-内容版本快照规则-核心" data-target="br-01-内容版本快照规则-核心">BR-01 内容版本快照规则（核心）</a></li><li class="l3"><a href="#br-02-任务完成判定" data-target="br-02-任务完成判定">BR-02 任务完成判定</a></li><li class="l3"><a href="#br-03-考试次数与成绩取值" data-target="br-03-考试次数与成绩取值">BR-03 考试次数与成绩取值</a></li><li class="l3"><a href="#br-04-有效期与逾期" data-target="br-04-有效期与逾期">BR-04 有效期与逾期</a></li><li class="l3"><a href="#br-05-任务变更-加人-减人-延期" data-target="br-05-任务变更-加人-减人-延期">BR-05 任务变更（加人 / 减人 / 延期）</a></li><li class="l3"><a href="#br-06-人员离职-停用" data-target="br-06-人员离职-停用">BR-06 人员离职 / 停用</a></li><li class="l3"><a href="#br-07-防作弊口径" data-target="br-07-防作弊口径">BR-07 防作弊口径</a></li><li class="l3"><a href="#br-08-学习时长统计口径" data-target="br-08-学习时长统计口径">BR-08 学习时长统计口径</a></li><li class="l2"><a href="#7-非功能需求" data-target="7-非功能需求">7. 非功能需求</a></li><li class="l3"><a href="#7-1-性能与容量" data-target="7-1-性能与容量">7.1 性能与容量</a></li><li class="l3"><a href="#7-2-可用性" data-target="7-2-可用性">7.2 可用性</a></li><li class="l3"><a href="#7-3-安全与合规" data-target="7-3-安全与合规">7.3 安全与合规</a></li><li class="l3"><a href="#7-4-兼容性" data-target="7-4-兼容性">7.4 兼容性</a></li><li class="l3"><a href="#7-5-可观测性" data-target="7-5-可观测性">7.5 可观测性</a></li><li class="l2"><a href="#8-数据指标定义" data-target="8-数据指标定义">8. 数据指标定义</a></li><li class="l2"><a href="#9-待确认项与建议结论" data-target="9-待确认项与建议结论">9. 待确认项与建议结论</a></li><li class="l2"><a href="#10-里程碑与验收" data-target="10-里程碑与验收">10. 里程碑与验收</a></li></ul><ul class="toc" data-key="design" style="display:none"><li class="l2"><a href="#1-设计目标与约束" data-target="1-设计目标与约束">1. 设计目标与约束</a></li><li class="l3"><a href="#1-1-设计目标" data-target="1-1-设计目标">1.1 设计目标</a></li><li class="l3"><a href="#1-2-约束" data-target="1-2-约束">1.2 约束</a></li><li class="l3"><a href="#1-3-关键设计决策-adr-摘要" data-target="1-3-关键设计决策-adr-摘要">1.3 关键设计决策（ADR 摘要）</a></li><li class="l2"><a href="#2-技术选型" data-target="2-技术选型">2. 技术选型</a></li><li class="l3"><a href="#2-1-后端" data-target="2-1-后端">2.1 后端</a></li><li class="l3"><a href="#2-2-前端-node-技术栈" data-target="2-2-前端-node-技术栈">2.2 前端（Node 技术栈）</a></li><li class="l3"><a href="#2-3-基础设施" data-target="2-3-基础设施">2.3 基础设施</a></li><li class="l2"><a href="#3-总体架构" data-target="3-总体架构">3. 总体架构</a></li><li class="l3"><a href="#3-1-分层架构" data-target="3-1-分层架构">3.1 分层架构</a></li><li class="l3"><a href="#3-2-模块边界与依赖" data-target="3-2-模块边界与依赖">3.2 模块边界与依赖</a></li><li class="l3"><a href="#3-3-何时拆微服务" data-target="3-3-何时拆微服务">3.3 何时拆微服务</a></li><li class="l2"><a href="#4-关键设计" data-target="4-关键设计">4. 关键设计</a></li><li class="l3"><a href="#4-1-身份认证与多端登录" data-target="4-1-身份认证与多端登录">4.1 身份认证与多端登录</a></li><li class="l3"><a href="#4-2-组织架构同步" data-target="4-2-组织架构同步">4.2 组织架构同步</a></li><li class="l3"><a href="#4-3-内容版本化与任务快照-核心" data-target="4-3-内容版本化与任务快照-核心">4.3 内容版本化与任务快照（核心）</a></li><li class="l3"><a href="#4-4-媒体处理链路" data-target="4-4-媒体处理链路">4.4 媒体处理链路</a></li><li class="l3"><a href="#4-5-学习进度与防作弊" data-target="4-5-学习进度与防作弊">4.5 学习进度与防作弊</a></li><li class="l3"><a href="#4-6-考试引擎" data-target="4-6-考试引擎">4.6 考试引擎</a></li><li class="l3"><a href="#4-7-任务下发-异步-分片-幂等" data-target="4-7-任务下发-异步-分片-幂等">4.7 任务下发（异步、分片、幂等）</a></li><li class="l3"><a href="#4-8-消息通知" data-target="4-8-消息通知">4.8 消息通知</a></li><li class="l3"><a href="#4-9-统计与报表" data-target="4-9-统计与报表">4.9 统计与报表</a></li><li class="l3"><a href="#4-10-多租户与数据隔离" data-target="4-10-多租户与数据隔离">4.10 多租户与数据隔离</a></li><li class="l3"><a href="#4-11-可靠投递-outbox-幂等消费" data-target="4-11-可靠投递-outbox-幂等消费">4.11 可靠投递：Outbox + 幂等消费</a></li><li class="l2"><a href="#5-数据模型" data-target="5-数据模型">5. 数据模型</a></li><li class="l3"><a href="#5-1-核心表清单" data-target="5-1-核心表清单">5.1 核心表清单</a></li><li class="l3"><a href="#5-2-关键表-ddl-节选" data-target="5-2-关键表-ddl-节选">5.2 关键表 DDL（节选）</a></li><li class="l3"><a href="#5-3-索引与容量估算" data-target="5-3-索引与容量估算">5.3 索引与容量估算</a></li><li class="l2"><a href="#6-接口设计" data-target="6-接口设计">6. 接口设计</a></li><li class="l3"><a href="#6-1-规范" data-target="6-1-规范">6.1 规范</a></li><li class="l3"><a href="#6-2-核心接口清单" data-target="6-2-核心接口清单">6.2 核心接口清单</a></li><li class="l3"><a href="#6-3-关键接口示例" data-target="6-3-关键接口示例">6.3 关键接口示例</a></li><li class="l3"><a href="#6-4-错误码规范" data-target="6-4-错误码规范">6.4 错误码规范</a></li><li class="l2"><a href="#7-前端方案" data-target="7-前端方案">7. 前端方案</a></li><li class="l3"><a href="#7-1-工程结构" data-target="7-1-工程结构">7.1 工程结构</a></li><li class="l3"><a href="#7-2-管理端" data-target="7-2-管理端">7.2 管理端</a></li><li class="l3"><a href="#7-3-学员端-h5" data-target="7-3-学员端-h5">7.3 学员端 H5</a></li><li class="l3"><a href="#7-4-播放器设计要点" data-target="7-4-播放器设计要点">7.4 播放器设计要点</a></li><li class="l3"><a href="#7-5-前端异常与降级" data-target="7-5-前端异常与降级">7.5 前端异常与降级</a></li><li class="l2"><a href="#8-部署架构" data-target="8-部署架构">8. 部署架构</a></li><li class="l3"><a href="#8-1-一期-单环境-双机" data-target="8-1-一期-单环境-双机">8.1 一期（单环境，双机）</a></li><li class="l3"><a href="#8-2-环境划分" data-target="8-2-环境划分">8.2 环境划分</a></li><li class="l3"><a href="#8-3-发布策略" data-target="8-3-发布策略">8.3 发布策略</a></li><li class="l2"><a href="#9-容量与性能设计" data-target="9-容量与性能设计">9. 容量与性能设计</a></li><li class="l3"><a href="#9-1-容量估算" data-target="9-1-容量估算">9.1 容量估算</a></li><li class="l3"><a href="#9-2-性能保障措施" data-target="9-2-性能保障措施">9.2 性能保障措施</a></li><li class="l3"><a href="#9-3-压测目标" data-target="9-3-压测目标">9.3 压测目标</a></li><li class="l2"><a href="#10-安全设计" data-target="10-安全设计">10. 安全设计</a></li><li class="l2"><a href="#11-日志-埋点与异常诊断" data-target="11-日志-埋点与异常诊断">11. 日志、埋点与异常诊断</a></li><li class="l3"><a href="#11-1-六层日志的边界" data-target="11-1-六层日志的边界">11.1 六层日志的边界</a></li><li class="l3"><a href="#11-2-日志规范" data-target="11-2-日志规范">11.2 日志规范</a></li><li class="l3"><a href="#11-3-异常日志-后端" data-target="11-3-异常日志-后端">11.3 异常日志（后端）</a></li><li class="l3"><a href="#11-4-前端异常与埋点-sdk" data-target="11-4-前端异常与埋点-sdk">11.4 前端异常与埋点 SDK</a></li><li class="l3"><a href="#11-5-埋点体系" data-target="11-5-埋点体系">11.5 埋点体系</a></li><li class="l3"><a href="#11-6-异常日志的查询与导出" data-target="11-6-异常日志的查询与导出">11.6 异常日志的查询与导出</a></li><li class="l3"><a href="#11-7-告警与值班" data-target="11-7-告警与值班">11.7 告警与值班</a></li><li class="l3"><a href="#11-8-存储与成本" data-target="11-8-存储与成本">11.8 存储与成本</a></li><li class="l3"><a href="#11-9-sli-slo" data-target="11-9-sli-slo">11.9 SLI / SLO</a></li><li class="l2"><a href="#12-上线准备" data-target="12-上线准备">12. 上线准备</a></li><li class="l3"><a href="#12-1-上线前置清单" data-target="12-1-上线前置清单">12.1 上线前置清单</a></li><li class="l3"><a href="#12-2-数据初始化与迁移" data-target="12-2-数据初始化与迁移">12.2 数据初始化与迁移</a></li><li class="l3"><a href="#12-3-灰度与切换" data-target="12-3-灰度与切换">12.3 灰度与切换</a></li><li class="l3"><a href="#12-4-依赖故障与降级" data-target="12-4-依赖故障与降级">12.4 依赖故障与降级</a></li><li class="l3"><a href="#12-5-值班-事件响应与-runbook" data-target="12-5-值班-事件响应与-runbook">12.5 值班、事件响应与 Runbook</a></li><li class="l3"><a href="#12-6-数据对账与修复边界" data-target="12-6-数据对账与修复边界">12.6 数据对账与修复边界</a></li><li class="l3"><a href="#12-7-变更与维护窗口" data-target="12-7-变更与维护窗口">12.7 变更与维护窗口</a></li><li class="l3"><a href="#12-8-培训与推广" data-target="12-8-培训与推广">12.8 培训与推广</a></li><li class="l3"><a href="#12-9-上线后-30-天观察指标" data-target="12-9-上线后-30-天观察指标">12.9 上线后 30 天观察指标</a></li><li class="l3"><a href="#12-10-上线验收清单" data-target="12-10-上线验收清单">12.10 上线验收清单</a></li><li class="l3"><a href="#12-11-架构审计结论" data-target="12-11-架构审计结论">12.11 架构审计结论</a></li><li class="l2"><a href="#13-演进路线" data-target="13-演进路线">13. 演进路线</a></li><li class="l2"><a href="#14-风险与应对" data-target="14-风险与应对">14. 风险与应对</a></li><li class="l2"><a href="#15-交付计划-建议" data-target="15-交付计划-建议">15. 交付计划（建议）</a></li><li class="l2"><a href="#附录-a-需求-设计映射" data-target="附录-a-需求-设计映射">附录 A：需求 → 设计映射</a></li><li class="l2"><a href="#附录-b-事件命名映射-v1-1-v1-2" data-target="附录-b-事件命名映射-v1-1-v1-2">附录 B：事件命名映射（v1.1 → v1.2）</a></li></ul>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <span class="doc-name" id="docName">需求文档 v1.1</span>
+      <span class="badge">v1.2 待评审</span>
+    </div>
+    <div class="content">
+      <article class="doc" data-key="prd">
+<h1 id="企业学习平台-酷学院自研替代-需求文档">企业学习平台（酷学院自研替代）需求文档</h1>
+<p><strong>版本：v1.1　|　日期：<span class="nw">2026-12-03</span>　|　状态：待评审</strong></p>
+<h2 id="0-文档信息">0. 文档信息</h2>
+<h3 id="0-1-修订记录">0.1 修订记录</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>版本</th><th>日期</th><th>修订人</th><th>修订内容</th></tr></thead>
+<tbody>
+<tr><td>v0.1</td><td><span class="nw">2026-09-30</span></td><td>周婷(Echo)</td><td>新建文档，梳理背景、业务方、登录路径、需求范围骨架</td></tr>
+<tr><td>v1.0</td><td><span class="nw">2026-12-02</span></td><td>—</td><td>补齐角色权限、业务流程、功能需求（FR）、关键业务规则（BR）、非功能需求、指标口径、待确认项结论建议</td></tr>
+<tr><td>v1.1</td><td><span class="nw">2026-12-03</span></td><td>—</td><td>新增 5.12 日志与埋点（FR-LOG-01~18）；补充上线所需的可观测性与导出管控要求</td></tr>
+</tbody></table></div>
+<h3 id="0-2-相关文档">0.2 相关文档</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>文档</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>《企业学习平台方案设计 v1.0》</td><td>与本文档配套，描述总体架构、服务划分、数据模型、接口契约、部署与容量</td></tr>
+<tr><td>酷学院线上环境</td><td>现状对标基线，用于功能等价性验收</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="1-项目概述">1. 项目概述</h2>
+<h3 id="1-1-背景">1.1 背景</h3>
+<p>酷学院为外采 SaaS，承载&quot;培训 + 考试&quot;一体化学习场景，当前主要承载四类业务：新员工入职培训、信息安全培训、履约侧上门师傅/寄修服务培训、客服 BPO 与线下代理商培训。</p>
+<p>外采模式在规模扩大后暴露出四个问题：</p>
+<ol><li><strong>成本随账号数线性增长。</strong> 组织外人员（上门师傅、寄修、BPO、代理商）占比高且流动性大，按账号计费不经济。</li><li><strong>数据无法回流。</strong> 学习与考试结果沉淀在外部 SaaS，无法与 HR 人事系统、履约工单、客服质检打通，培训效果无法与业务指标关联。</li><li><strong>定制能力受限。</strong> 任务编排、考试规则、报表口径受 SaaS 标准产品约束，业务方提出的口径调整无法落地。</li><li><strong>合规风险。</strong> 信息安全培训等内部敏感内容托管在外部平台，审计上存在解释成本。</li></ol>
+<h3 id="1-2-建设目标">1.2 建设目标</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>目标</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>G1</td><td>功能等价替代</td><td>覆盖&quot;资源 → 课程 → 题库 → 试卷 → 学习任务 → 学习/考试 → 报表&quot;完整链路，满足四类业务方当前在用能力</td></tr>
+<tr><td>G2</td><td>成本可控</td><td>自研后账号边际成本趋近于零，外部人员可放开扩容，不再受席位限制</td></tr>
+<tr><td>G3</td><td>数据自主</td><td>学习、考试、证书数据全量落内部库，按标准接口向 HR、履约、客服系统输出</td></tr>
+<tr><td>G4</td><td>双端一体</td><td>组织内钉钉免登 + 组织外 H5 手机号登录，共用同一套内容与任务引擎</td></tr>
+<tr><td>G5</td><td>可扩展</td><td>预留问卷、直播、实操作业、证书、积分等能力的接入位，避免二次重构</td></tr>
+</tbody></table></div>
+<h3 id="1-3-成功度量">1.3 成功度量</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>指标</th><th>目标值</th><th>度量方式</th></tr></thead>
+<tbody>
+<tr><td>功能覆盖</td><td>酷学院在用功能 100% 有对应实现或明确替代方案</td><td>功能对照清单逐项验收</td></tr>
+<tr><td>任务完成率</td><td>不低于迁移前 3 个月均值</td><td>平台报表 vs 酷学院报表</td></tr>
+<tr><td>报表准确性</td><td>与业务方人工核对偏差为 0</td><td>抽 3 个任务全量对账</td></tr>
+<tr><td>视频播放成功率</td><td>≥ 99%</td><td>播放埋点 success/start</td></tr>
+<tr><td>考试提交成功率</td><td>≥ 99.9%</td><td>提交接口成功数/总数</td></tr>
+<tr><td>单账号年成本</td><td>下降 ≥ 60%</td><td>财务口径对比</td></tr>
+<tr><td>上线切换</td><td>4 类业务全部切换完成，无业务中断</td><td>业务方确认</td></tr>
+</tbody></table></div>
+<h3 id="1-4-术语表">1.4 术语表</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>术语</th><th>定义</th></tr></thead>
+<tbody>
+<tr><td>资源（Asset）</td><td>最小学习单元，含视频、文档、图文、音频四类</td></tr>
+<tr><td>课程（Course）</td><td>由若干资源按章节编排而成的学习集合，是任务编排的内容载体</td></tr>
+<tr><td>题库（Question Bank）</td><td>题目的集合，支持按知识点/难度/标签分类</td></tr>
+<tr><td>试卷（Paper）</td><td>从题库抽题或固定选题形成的考核载体，含组卷规则与及格线</td></tr>
+<tr><td>学习任务（Task）</td><td>面向一批人下发的学习/考试要求，是&quot;内容 + 规则 + 对象&quot;的组合</td></tr>
+<tr><td>学习项目</td><td>业务语义上的任务集合（如&quot;2026 年 Q4 新人训练营&quot;），1 个学习项目可含多个任务</td></tr>
+<tr><td>任务实例（Assignment）</td><td>任务与单个学员的对应关系，是进度、成绩、完成状态的载体</td></tr>
+<tr><td>快照（Snapshot）</td><td>学员首次进入任务时锁定的课程/试卷版本，保证学习过程内容稳定</td></tr>
+<tr><td>组织内</td><td>钉钉主组织内的在册员工</td></tr>
+<tr><td>组织外</td><td>上门师傅、寄修、客服 BPO、线下代理商等非在册人员，通过自定义组织架构管理</td></tr>
+<tr><td>租户</td><td>数据隔离单元。一期按&quot;内部组织 + 外部组织&quot;两大租户划分，业务方可按需细分</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="2-用户与角色">2. 用户与角色</h2>
+<h3 id="2-1-用户画像">2.1 用户画像</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>人群</th><th>规模（账号）</th><th>特征</th><th>核心诉求</th><th>主要终端</th></tr></thead>
+<tbody>
+<tr><td>组织内员工</td><td>1500（新人培训）+ 全员（信息安全）</td><td>钉钉在册，实名，有工号部门</td><td>通知可达、流程短、移动端随时学</td><td>钉钉工作台 / H5</td></tr>
+<tr><td>上门师傅 / 寄修服务</td><td>2400</td><td>外部人员，流动性高，学历与设备水平参差</td><td>免安装、链接直达、操作极简</td><td>H5（微信内打开）</td></tr>
+<tr><td>客服 BPO</td><td>340</td><td>外部坐席，集中管理，有班次</td><td>批量下发、进度可监控、可催学</td><td>H5</td></tr>
+<tr><td>线下代理商</td><td>待统计（预估 500–1500）</td><td>外部渠道，分散，负责人代管</td><td>按代理商标记分组、可批量导入</td><td>H5</td></tr>
+<tr><td>培训管理员（业务方）</td><td>4–6 人</td><td>各业务线培训负责人</td><td>低门槛建课、任务下发、看进度、导出报表</td><td>PC 管理端</td></tr>
+<tr><td>内容编辑 / 讲师</td><td>10–20 人</td><td>产出课件与题目</td><td>批量上传、题库导入、组卷</td><td>PC 管理端</td></tr>
+<tr><td>阅卷人</td><td>按需</td><td>批改主观题</td><td>集中批改、评分标准可见</td><td>PC 管理端</td></tr>
+<tr><td>平台管理员</td><td>2–3 人</td><td>运维与配置</td><td>组织同步、权限、审计、字典</td><td>PC 管理端</td></tr>
+</tbody></table></div>
+<blockquote><strong>规模结论</strong>：已明确 4240 个账号，叠加信息安全全员培训与代理商，<strong>按 8000 账号规划容量</strong>，并发按 10% 峰值估算。</blockquote>
+<h3 id="2-2-角色权限矩阵">2.2 角色权限矩阵</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>能力</th><th>平台超管</th><th>租户管理员</th><th>培训管理员</th><th>内容编辑</th><th>阅卷人</th><th>学员</th></tr></thead>
+<tbody>
+<tr><td>组织架构维护 / 外部人员导入</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+<tr><td>角色与权限分配</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+<tr><td>资源上传与维护</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+<tr><td>课程创建与发布</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+<tr><td>题库维护 / 组卷</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+<tr><td>任务编排与下发</td><td>✅</td><td>✅</td><td>✅（本业务线）</td><td>❌</td><td>❌</td><td>❌</td></tr>
+<tr><td>催学 / 重发 / 延期</td><td>✅</td><td>✅</td><td>✅（本业务线）</td><td>❌</td><td>❌</td><td>❌</td></tr>
+<tr><td>查看本业务线报表</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+<tr><td>查看全量报表</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+<tr><td>主观题阅卷</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td><td>✅</td><td>❌</td></tr>
+<tr><td>学习 / 考试</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td></tr>
+<tr><td>系统配置 / 审计日志</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+</tbody></table></div>
+<p><strong>数据权限</strong>：培训管理员默认只能看到&quot;自己创建或自己被授权&quot;的任务与报表；跨业务线查看需租户管理员授权。</p>
+<hr class="rule">
+<h2 id="3-业务流程">3. 业务流程</h2>
+<h3 id="3-1-管理员主流程">3.1 管理员主流程</h3>
+<pre class="code"><code>① 上传资源（视频/文档/图文）
+        ↓
+② 组课（章节 + 资源 + 学时）→ 发布课程 v1
+        ↓
+③ 建题库（手工录入 / Excel 导入 / 题目查重）→ 组卷 → 发布试卷 v1
+        ↓
+④ 编排学习任务（选课程 + 选试卷 + 配置规则）
+        ↓
+⑤ 选择下发对象（用户 / 部门 / 标签 / 外部组织）→ 立即或定时下发
+        ↓
+⑥ 多通道通知（钉钉工作通知 + 待办 / 短信 / H5 站内信）
+        ↓
+⑦ 过程监控（进度、完成率、异常）→ 催学 / 延期 / 加人
+        ↓
+⑧ 报表导出（任务维度 / 用户维度 / 部门维度）</code></pre>
+<h3 id="3-2-学员主流程">3.2 学员主流程</h3>
+<pre class="code"><code>收到通知 → 点击链接 → 登录（内部免登 / 外部手机号验证码）
+   → 我的任务列表 → 进入任务
+   → 【内容学习】播放视频（断点续播、进度上报）→ 阅读文档（停留计时）
+   → 【线上考试】答题（限时、防切屏）→ 交卷 → 自动判分 / 待人工阅卷
+   → 任务完成判定 → 生成学习记录 / 证书</code></pre>
+<h3 id="3-3-登录与接入路径">3.3 登录与接入路径</h3>
+<p><strong>（1）组织内人员</strong></p>
+<pre class="code"><code>钉钉工作台应用 / 钉钉工作通知 / 钉钉待办
+        ↓ 携带免登 code
+平台后端调用钉钉免登接口换取 userId
+        ↓
+匹配内部账号 → 建立会话 → 进入任务页</code></pre>
+<ul><li>前提：钉钉企业内部应用已创建，配置了应用首页地址与工作台入口。</li><li>免登失败（非本组织、应用未授权）时降级为手机号验证码登录，并提示&quot;请联系管理员开通&quot;。</li></ul>
+<p><strong>（2）组织外人员（本版结论：H5 + 手机号验证码）</strong></p>
+<pre class="code"><code>管理员导入外部人员（姓名 / 手机号 / 所属代理商或服务商 / 标签）
+        ↓
+平台生成邀请链接或由管理员群发（短信 / 钉钉外部群 / 微信群）
+        ↓ 学员在微信或浏览器打开 H5
+输入手机号 → 获取验证码 → 校验通过 → 登录
+        ↓
+首次登录强制补全姓名（手机号已存在则直接进入）</code></pre>
+<p><strong>关键约束</strong>：</p>
+<ul><li>组织外账号<strong>不依赖钉钉身份</strong>，手机号即为唯一账号标识，避免外部人员加入钉钉组织带来的席位与治理成本。</li><li>手机号变更需管理员在后台修改，学员端不可自助改号（防止任务被转交他人代学）。</li><li>同一手机号只能属于一个租户，跨租户需管理员先解绑。</li></ul>
+<blockquote>详见第 9 章待确认项 T-01，本版按上述方案实现，若后续要求微信小程序则仅需替换登录壳层。</blockquote>
+<hr class="rule">
+<h2 id="4-需求范围与优先级">4. 需求范围与优先级</h2>
+<h3 id="4-1-本期范围-p0-必须交付">4.1 本期范围（P0，必须交付）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>模块</th><th>需求</th></tr></thead>
+<tbody>
+<tr><td>组织与账号</td><td>钉钉通讯录同步、外部组织导入、用户标签/分组、离职停用</td></tr>
+<tr><td>资源库</td><td>视频/文档/图文上传、转码、封面、资源组管理</td></tr>
+<tr><td>课程</td><td>章节编排、资源引用、学时、发布与版本</td></tr>
+<tr><td>题库</td><td>6 类题型、Excel 导入导出、知识点与难度标签</td></tr>
+<tr><td>试卷</td><td>固定组卷 + 随机抽题、及格线、考试规则</td></tr>
+<tr><td>学习任务</td><td>三种组合形态、按人/部门/标签下发、完成规则、催学、延期</td></tr>
+<tr><td>学习过程</td><td>断点续播、进度上报、防拖拽、学习时长统计</td></tr>
+<tr><td>线上考试</td><td>限时、防切屏、自动判分、主观题人工阅卷、重考</td></tr>
+<tr><td>数据报表</td><td>任务维度、用户维度、部门维度、Excel 导出</td></tr>
+<tr><td>消息通知</td><td>钉钉工作通知/待办、短信、站内信</td></tr>
+<tr><td>移动端</td><td>学员端全功能 H5 适配</td></tr>
+<tr><td>系统管理</td><td>角色权限、字典、审计日志、数据字典</td></tr>
+<tr><td>日志与埋点</td><td>全链路 traceId、异常日志采集与导出、业务埋点、告警分级</td></tr>
+</tbody></table></div>
+<h3 id="4-2-二期范围-p1">4.2 二期范围（P1）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>模块</th><th>需求</th></tr></thead>
+<tbody>
+<tr><td>证书</td><td>电子证书模板、自动发证、证书查验</td></tr>
+<tr><td>问卷</td><td>调研问卷（培训满意度、训后测评）</td></tr>
+<tr><td>学习项目</td><td>多任务串行/并行编排、学习地图</td></tr>
+<tr><td>报表增强</td><td>自定义报表、部门排名、趋势看板</td></tr>
+<tr><td>开放接口</td><td>向 HR / 履约 / 客服系统输出学习与考试结果</td></tr>
+<tr><td>消息增强</td><td>企业微信、邮件通道</td></tr>
+</tbody></table></div>
+<h3 id="4-3-三期范围-p2-预留">4.3 三期范围（P2，预留）</h3>
+<p>直播接入（钉钉/腾讯会议）、实操作业与人工评分、积分与排行榜、AI 出题与智能推荐、人脸识别监考、多语言。</p>
+<h3 id="4-4-明确不做">4.4 明确不做</h3>
+<ul><li>不做自建直播推流（统一外接会议/直播平台，平台只做跳转与观看记录回填）。</li><li>不做自建问卷引擎（一期外接问卷星，二期视使用频率决定）。</li><li>不做 HR 主数据维护（人事信息以钉钉通讯录为唯一来源）。</li></ul>
+<hr class="rule">
+<h2 id="5-功能需求">5. 功能需求</h2>
+<blockquote>编号规则：<code>FR-模块序号-序号</code>。每条需求均给出验收标准，作为测试与验收依据。</blockquote>
+<h3 id="5-1-组织与账号管理-org">5.1 组织与账号管理（ORG）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-ORG-01</td><td>钉钉通讯录同步：支持全量初始化 + 增量事件订阅（人员入职/离职/调岗/部门变更）</td><td>钉钉侧新增员工后 5 分钟内平台可见；离职后账号自动置为&quot;停用&quot;，未完成任务标记为&quot;人员离职&quot;</td></tr>
+<tr><td>FR-ORG-02</td><td>外部组织架构管理：支持多级组织（服务商 → 网点 → 人员），支持手工新增、批量 Excel 导入、按模板下载</td><td>单次导入 5000 行在 60 秒内完成，失败行给出逐行错误原因</td></tr>
+<tr><td>FR-ORG-03</td><td>用户标签与用户组：支持给用户打多个标签（如&quot;上门师傅&quot;&quot;华东区&quot;&quot;A 级代理&quot;），支持按标签建组</td><td>标签可作为任务下发对象，选择后实时显示覆盖人数</td></tr>
+<tr><td>FR-ORG-04</td><td>用户检索：按姓名、手机号、部门、标签组合查询</td><td>8000 账号下查询响应 &lt; 1s</td></tr>
+<tr><td>FR-ORG-05</td><td>账号停用与恢复：停用后不可登录，历史学习记录保留</td><td>停用用户登录提示&quot;账号已停用&quot;；恢复后历史进度不丢失</td></tr>
+<tr><td>FR-ORG-06</td><td>手机号变更：管理员可修改，修改后旧号立即失效</td><td>修改后旧手机号验证码登录被拒绝</td></tr>
+</tbody></table></div>
+<h3 id="5-2-资源库-res">5.2 资源库（RES）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-RES-01</td><td>资源类型：视频（mp4/mov/flv）、文档（pdf/ppt/pptx/doc/docx）、图文（富文本）、音频</td><td>四类均可上传并正常播放/预览</td></tr>
+<tr><td>FR-RES-02</td><td>上传方式：小文件直传、大文件分片上传 + 断点续传，单文件上限 4GB</td><td>2GB 视频在 10 分钟网络下可续传成功</td></tr>
+<tr><td>FR-RES-03</td><td>视频自动转码：统一转为 HLS（m3u8 + ts 切片），支持多码率（1080p/720p/480p）</td><td>上传后 5 分钟内完成转码（10 分钟以内视频），播放端自动选码率</td></tr>
+<tr><td>FR-RES-04</td><td>资源元数据：标题、封面、时长、大小、分类、标签、可见范围</td><td>列表展示完整，支持按分类/标签筛选</td></tr>
+<tr><td>FR-RES-05</td><td>资源组管理：支持将资源归入资源组（如&quot;洗地机产品线&quot;）</td><td>组内资源可批量操作</td></tr>
+<tr><td>FR-RES-06</td><td>资源引用保护：被课程引用的资源不可直接删除，需先解除引用</td><td>删除时提示&quot;被 N 门课程引用&quot;，列出课程名</td></tr>
+<tr><td>FR-RES-07</td><td>播放安全：播放地址签名 + 有效期（默认 2 小时）+ 禁止下载</td><td>复制播放地址到其他浏览器/过期后访问返回 403</td></tr>
+</tbody></table></div>
+<h3 id="5-3-课程-crs">5.3 课程（CRS）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-CRS-01</td><td>课程由章节 + 内容项组成，内容项支持引用资源库资源或直接填写图文</td><td>支持 3 级章节嵌套</td></tr>
+<tr><td>FR-CRS-02</td><td>内容项可设置必修/选修，必修项全部完成才判定课程完成</td><td>选修项不完成不影响课程完成</td></tr>
+<tr><td>FR-CRS-03</td><td>学时设置：支持按资源时长自动汇总，也支持手工指定</td><td>学员端展示&quot;共 X 节，预计 Y 分钟&quot;</td></tr>
+<tr><td>FR-CRS-04</td><td>课程发布与版本：编辑态为草稿，发布后生成不可变版本；已发布课程再次编辑生成新草稿版本</td><td>已发布版本内容不可修改；版本列表可追溯</td></tr>
+<tr><td>FR-CRS-05</td><td>课程下架：下架后不再可被新任务引用，已下发任务不受影响</td><td>下架课程在新建任务时不可选</td></tr>
+<tr><td>FR-CRS-06</td><td>课程复制：复制生成新课程（含章节与内容引用）</td><td>复制后修改不影响原课程</td></tr>
+</tbody></table></div>
+<h3 id="5-4-题库-qb">5.4 题库（QB）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-QB-01</td><td>题型：单选、多选、判断、填空、简答、材料题（含子题）</td><td>6 类题型均可录入、展示、判分</td></tr>
+<tr><td>FR-QB-02</td><td>题目属性：题干、选项、答案、解析、分值、难度（易/中/难）、知识点、标签</td><td>属性完整可筛选</td></tr>
+<tr><td>FR-QB-03</td><td>Excel 批量导入：提供标准模板，支持单选/多选/判断三类批量导入</td><td>1000 题导入 &lt; 30 秒，错误行单独输出</td></tr>
+<tr><td>FR-QB-04</td><td>题目查重：导入时按题干相似度提示重复</td><td>相似度 &gt; 90% 时标红提示，允许强制导入</td></tr>
+<tr><td>FR-QB-05</td><td>题库分类：支持多级题库目录，题目可跨目录移动</td><td>移动后引用关系不丢失</td></tr>
+<tr><td>FR-QB-06</td><td>题目编辑保护：被已发布试卷引用的题目修改时，生成新版本而非覆盖</td><td>历史考试按原版本判分</td></tr>
+</tbody></table></div>
+<h3 id="5-5-试卷与考试-exam">5.5 试卷与考试（EXAM）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-EXAM-01</td><td>组卷方式：固定组卷（手工选题）、随机组卷（按知识点/难度/题型配置抽题数量与分值）</td><td>随机组卷每次生成不同题序，但题型分值与总分符合规则</td></tr>
+<tr><td>FR-EXAM-02</td><td>试卷规则：总分、及格线、考试时长、允许考试次数、题目乱序、选项乱序</td><td>规则在学员端正确生效</td></tr>
+<tr><td>FR-EXAM-03</td><td>成绩取值：支持&quot;取最高分&quot;与&quot;取最后一次&quot;两种策略</td><td>多次考试后按策略正确取值</td></tr>
+<tr><td>FR-EXAM-04</td><td>防作弊：切屏次数上限（超限自动交卷）、禁止复制粘贴、页面失焦记录、限时倒计时</td><td>切屏超限后自动提交并标记&quot;异常交卷&quot;</td></tr>
+<tr><td>FR-EXAM-05</td><td>断点续考：考试中断（断网/退出）后重新进入，剩余时间与已答内容保留</td><td>重新进入后答案与倒计时与中断前一致</td></tr>
+<tr><td>FR-EXAM-06</td><td>自动判分：客观题（单选/多选/判断/填空）交卷即判分</td><td>交卷后 3 秒内出分</td></tr>
+<tr><td>FR-EXAM-07</td><td>人工阅卷：简答题与材料题进入待阅卷队列，支持按题批改与整卷批改，支持评分标准展示</td><td>阅卷完成后学员可见最终成绩与解析</td></tr>
+<tr><td>FR-EXAM-08</td><td>成绩与解析可见性：可配置是否允许学员查看答案与解析、是否允许查看分数</td><td>配置项生效</td></tr>
+<tr><td>FR-EXAM-09</td><td>重考：未及格可按次数限制重考；重考生成新的考试记录</td><td>考试记录可追溯每次的分数与时间</td></tr>
+<tr><td>FR-EXAM-10</td><td>考试记录：记录开始时间、交卷时间、用时、IP、设备、切屏次数</td><td>管理端可查看明细</td></tr>
+</tbody></table></div>
+<h3 id="5-6-学习任务-task">5.6 学习任务（TASK）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-TASK-01</td><td>任务组合形态：① 内容学习 + 线上考试；② 仅内容学习；③ 仅线上考试</td><td>三种形态均可创建并正确判定完成</td></tr>
+<tr><td>FR-TASK-02</td><td>下发对象：指定用户、部门（含子部门）、用户标签、外部组织节点，支持组合选择并去重</td><td>选择后展示去重后的覆盖人数</td></tr>
+<tr><td>FR-TASK-03</td><td>时间设置：生效时间、截止时间、是否允许逾期学习（可配置）</td><td>逾期后按配置允许/禁止进入</td></tr>
+<tr><td>FR-TASK-04</td><td>完成规则：内容完成率阈值（默认 100%）+ 考试及格，支持&quot;同时满足&quot;或&quot;满足其一&quot;</td><td>规则可配置且判定准确</td></tr>
+<tr><td>FR-TASK-05</td><td>通知策略：下发时通知、截止前 N 天提醒、未完成者定期催学（可配置频次）</td><td>通知按策略触达，可查看触达记录</td></tr>
+<tr><td>FR-TASK-06</td><td>任务监控：实时查看总人数、已开始、已完成、未开始、未通过，支持下钻到人</td><td>数据与明细一致</td></tr>
+<tr><td>FR-TASK-07</td><td>催学：对未完成人员一键催学，支持选择通道</td><td>催学后触达记录可见</td></tr>
+<tr><td>FR-TASK-08</td><td>加人/减人：任务进行中可追加下发对象，新增人员从加入时刻开始计时</td><td>新增人员不影响已有人员的进度与截止时间</td></tr>
+<tr><td>FR-TASK-09</td><td>延期：可调整截止时间，调整后同步更新学员端展示</td><td>延期后已逾期学员恢复可学</td></tr>
+<tr><td>FR-TASK-10</td><td>任务复制：复制生成新任务，可修改对象与时间</td><td>复制后与原任务独立</td></tr>
+<tr><td>FR-TASK-11</td><td>任务数据导出：导出人员明细（姓名、手机号、部门、开始时间、完成时间、学习时长、考试分数、是否通过）</td><td>Excel 导出字段完整、编码正确</td></tr>
+</tbody></table></div>
+<h3 id="5-7-学习过程-study">5.7 学习过程（STUDY）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-STUDY-01</td><td>视频断点续播：记录上次播放位置，再次进入从断点继续</td><td>退出再进入位置误差 &lt; 3 秒</td></tr>
+<tr><td>FR-STUDY-02</td><td>进度上报：每 15 秒上报一次播放进度，页面隐藏/暂停时上报</td><td>后台可见实时进度</td></tr>
+<tr><td>FR-STUDY-03</td><td>防拖拽：可配置&quot;禁止拖动进度条&quot;或&quot;拖动部分不计入已学时长&quot;</td><td>拖到末尾不会被判定完成</td></tr>
+<tr><td>FR-STUDY-04</td><td>有效学习时长：以实际播放时长为口径，暂停/后台不计时</td><td>时长统计与播放日志一致</td></tr>
+<tr><td>FR-STUDY-05</td><td>文档学习：按停留时长计，支持翻页/滚动进度，最小停留阈值可配置</td><td>停留不足阈值不计完成</td></tr>
+<tr><td>FR-STUDY-06</td><td>学习记录：学员可查看自己的学习历史、成绩、证书</td><td>记录完整可回溯</td></tr>
+<tr><td>FR-STUDY-07</td><td>多端同步：PC 与 H5 进度互通</td><td>一端学到 50%，另一端进入显示 50%</td></tr>
+</tbody></table></div>
+<h3 id="5-8-数据报表-rpt">5.8 数据报表（RPT）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-RPT-01</td><td>任务维度：下发人数、开始人数、完成人数、完成率、平均分、及格率、平均学时</td><td>与明细导出汇总一致</td></tr>
+<tr><td>FR-RPT-02</td><td>用户维度：某人的全部任务完成情况、累计学时、考试记录</td><td>支持按人检索</td></tr>
+<tr><td>FR-RPT-03</td><td>部门/组织维度：按部门聚合完成率，支持逐级下钻</td><td>组织树聚合正确（含子部门）</td></tr>
+<tr><td>FR-RPT-04</td><td>明细导出：按筛选条件导出 Excel，超过 5 万行异步导出并提供下载</td><td>大导出有进度提示，文件可下载</td></tr>
+<tr><td>FR-RPT-05</td><td>数据时效：任务监控数据延迟 ≤ 1 分钟；报表统计 T+1 精确</td><td>与埋点日志核对一致</td></tr>
+<tr><td>FR-RPT-06</td><td>数据权限：培训管理员仅可见自己任务的数据</td><td>越权访问返回 403</td></tr>
+</tbody></table></div>
+<h3 id="5-9-消息通知-msg">5.9 消息通知（MSG）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-MSG-01</td><td>通道：钉钉工作通知、钉钉待办、短信、H5 站内信</td><td>各通道均可独立启停</td></tr>
+<tr><td>FR-MSG-02</td><td>组织内优先钉钉工作通知 + 待办；组织外走短信 + 站内信</td><td>按人员类型自动路由</td></tr>
+<tr><td>FR-MSG-03</td><td>模板管理：通知文案模板化，支持变量（任务名、截止时间、完成率）</td><td>模板变量正确替换</td></tr>
+<tr><td>FR-MSG-04</td><td>触达记录：记录发送时间、通道、成功/失败原因</td><td>可查询、可重发失败项</td></tr>
+<tr><td>FR-MSG-05</td><td>短信频控：同一手机号每日上限（默认 5 条），超限转站内信</td><td>频控生效，成本可控</td></tr>
+</tbody></table></div>
+<h3 id="5-10-移动端-h5-h5">5.10 移动端 H5（H5）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-H5-01</td><td>学员端全功能 H5：任务列表、学习、考试、记录、个人中心</td><td>主流机型（iOS Safari、Android 微信/Chrome）无布局错乱</td></tr>
+<tr><td>FR-H5-02</td><td>视频播放器适配：全屏、倍速（可禁）、清晰度切换、记忆播放</td><td>iOS 内联播放正常，不全屏劫持</td></tr>
+<tr><td>FR-H5-03</td><td>微信内打开兼容：不依赖微信 JS-SDK 登录，仅用手机号验证码</td><td>微信内置浏览器可完成全流程</td></tr>
+<tr><td>FR-H5-04</td><td>弱网容错：断网提示、重试、进度本地缓存</td><td>断网 30 秒恢复后进度不丢</td></tr>
+<tr><td>FR-H5-05</td><td>页面性能：首屏加载 &lt; 2s（4G），首屏资源 &lt; 1MB</td><td>Lighthouse 移动端评分 ≥ 80</td></tr>
+</tbody></table></div>
+<h3 id="5-11-系统管理-sys">5.11 系统管理（SYS）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-SYS-01</td><td>RBAC 权限模型：角色 - 权限点 - 数据范围</td><td>权限变更即时生效</td></tr>
+<tr><td>FR-SYS-02</td><td>审计日志：记录登录、任务下发、成绩修改、导出等关键操作</td><td>可按人/时间/操作类型检索，保留 1 年</td></tr>
+<tr><td>FR-SYS-03</td><td>字典管理：学习类型、业务线、标签分类等可配置</td><td>修改后前端同步生效</td></tr>
+<tr><td>FR-SYS-04</td><td>系统监控：任务队列、转码队列、短信余量、存储用量</td><td>异常有告警</td></tr>
+</tbody></table></div>
+<h3 id="5-12-日志与埋点-log">5.12 日志与埋点（LOG）</h3>
+<blockquote>v1.1 新增。上线硬门槛，设计见《方案设计 v1.1》第 11 章。</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>需求</th><th>验收标准</th></tr></thead>
+<tbody>
+<tr><td>FR-LOG-01</td><td>日志分级：ERROR/WARN/INFO/DEBUG，生产默认 INFO 以上，DEBUG 可按 traceId 动态开启</td><td>级别切换不需重启</td></tr>
+<tr><td>FR-LOG-02</td><td>全链路 traceId：前端生成 → 请求头 → 日志/MQ → 响应体回传</td><td>任取一次请求，能从响应体 traceId 查到全链路日志</td></tr>
+<tr><td>FR-LOG-03</td><td>日志脱敏：手机号、验证码、token、cookie 不得落日志</td><td>抽样扫描生产日志，完整手机号命中数为 0</td></tr>
+<tr><td>FR-LOG-04</td><td>后端异常自动落库：异常类型、消息、堆栈、入参（脱敏）、URI、traceId、版本</td><td>异常发生后 5 秒内可在管理端查到</td></tr>
+<tr><td>FR-LOG-05</td><td>异常指纹聚合：同类异常按指纹折叠，展示出现次数与影响人数</td><td>同一循环报错不刷屏</td></tr>
+<tr><td>FR-LOG-06</td><td>前端异常采集：JS 错误、Promise 未捕获、React 渲染错误、接口失败、白屏、播放失败</td><td>每类均可复现并上报成功</td></tr>
+<tr><td>FR-LOG-07</td><td>前端上报携带面包屑（最近 20 条操作/路由/接口）</td><td>错误明细可看到出错前的操作路径</td></tr>
+<tr><td>FR-LOG-08</td><td>SourceMap 私有托管，堆栈按 App 版本反解</td><td>前端堆栈显示为源码文件与行号</td></tr>
+<tr><td>FR-LOG-09</td><td>埋点事件字典：事件名、触发时机、属性、上报方、用途</td><td>字典评审通过并冻结，改名需走变更</td></tr>
+<tr><td>FR-LOG-10</td><td>前后端分工：结果类（成绩、完成、及格）由后端记录，过程类由前端记录</td><td>抽查 5 个事件，上报方符合分工原则</td></tr>
+<tr><td>FR-LOG-11</td><td>埋点上报：批量 + 失败重试 + 离线缓存 + 限流</td><td>断网 30 秒恢复后事件不丢</td></tr>
+<tr><td>FR-LOG-12</td><td>埋点可支撑第 8 章全部指标计算</td><td>指标口径与埋点映射表一致</td></tr>
+<tr><td>FR-LOG-13</td><td>异常日志查询：时间/级别/来源/模块/错误码/traceId/手机号后四位/处理状态</td><td>8000 万行量级下查询 P95 &lt; 2s</td></tr>
+<tr><td>FR-LOG-14</td><td>异常日志导出：异步导出 CSV/Excel，含完整堆栈</td><td>5 万行导出 60 秒内完成，Excel 打开不乱码</td></tr>
+<tr><td>FR-LOG-15</td><td>导出管控：独立权限点、二次确认、脱敏、水印、签名 URL、审计、每日次数上限</td><td>无权限账号无法触发；每次导出可在审计日志查到</td></tr>
+<tr><td>FR-LOG-16</td><td>用户侧一键反馈：错误页展示错误编号，可复制/提交，自动带上下文</td><td>外部学员可独立完成，无需描述技术细节</td></tr>
+<tr><td>FR-LOG-17</td><td>告警分级 P0/P1/P2，通道与响应时限明确</td><td>考试窗口告警阈值收紧并有值班在岗</td></tr>
+<tr><td>FR-LOG-18</td><td>日志保留：应用日志热 7 天/冷 90 天，异常明细 90 天，埋点 180 天，审计 1 年</td><td>到期自动归档/清理，不手工删</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="6-关键业务规则">6. 关键业务规则</h2>
+<blockquote>本章是需求落地最容易产生歧义的部分，逐条明确，作为开发与测试的唯一依据。</blockquote>
+<h3 id="br-01-内容版本快照规则-核心"><span class="nw">BR-01</span> 内容版本快照规则（核心）</h3>
+<p>原始需求：</p>
+<blockquote>- 学员开始学习任务后，课程/试卷变更不影响已经开始的任务 - 学员未开始学习 / 课程试卷变更后新分派的学员，应用开始学习时最新版本的课程/试卷</blockquote>
+<p><strong>落地规则（首次触达快照 / Lazy Snapshot）</strong>：</p>
+<ol><li>任务创建时<strong>只记录课程 ID 与试卷 ID，不锁定版本</strong>。</li><li>学员<strong>首次进入任务</strong>（点击&quot;开始学习&quot;或打开第一个内容项）时，平台生成一条<strong>任务实例快照</strong>，记录当时课程的最新已发布版本与试卷的最新已发布版本。</li><li>此后该学员的全部学习与考试均基于快照版本，管理员后续修改课程/试卷<strong>对其无影响</strong>。</li><li>学员未进入任务期间，课程/试卷发布新版本 → 该学员进入时取<strong>新版本</strong>。</li><li>任务进行中追加的学员，同样在首次进入时取当时最新版本。</li><li>快照<strong>只生成一次</strong>，重复进入不刷新（幂等）。</li><li>若快照所指向的版本被下架，已生成快照的学员仍可继续学习（快照即冻结），未生成快照的学员取&quot;当前最新已发布版本&quot;；若无任何已发布版本，则任务对该学员显示&quot;内容已下架，请联系管理员&quot;。</li></ol>
+<p><strong>为什么不是下发时锁版本</strong>：下发时锁定会导致&quot;管理员修完课程再下发&quot;的常见操作失效——已下发但无人开始的任务仍跑旧内容，与原始需求第 2 条冲突。首次触达快照同时满足两条规则，且不必为每个学员复制整份课程数据（仅存版本 ID + 规则快照 JSON）。</p>
+<h3 id="br-02-任务完成判定"><span class="nw">BR-02</span> 任务完成判定</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>任务形态</th><th>完成条件</th></tr></thead>
+<tbody>
+<tr><td>内容学习 + 线上考试</td><td>课程完成率 ≥ 配置阈值 <strong>且</strong> 考试达到及格线（默认 AND，可配为 OR）</td></tr>
+<tr><td>仅内容学习</td><td>课程完成率 ≥ 配置阈值（默认 100%，必修项全部完成）</td></tr>
+<tr><td>仅线上考试</td><td>考试达到及格线</td></tr>
+</tbody></table></div>
+<ul><li>完成时间为<strong>最后一个满足条件的时间点</strong>。</li><li>完成后状态不可回退；若因补考提分，仅更新分数，不改变完成时间。</li><li>逾期未完成 → 状态置为&quot;已逾期&quot;；若允许逾期学习，学员仍可继续，完成后状态改为&quot;逾期完成&quot;。</li></ul>
+<h3 id="br-03-考试次数与成绩取值"><span class="nw">BR-03</span> 考试次数与成绩取值</h3>
+<ul><li>允许考试次数默认 3 次，可配置为不限。</li><li>每次考试生成独立记录，互不覆盖。</li><li>成绩取值策略在试卷级别配置：取最高分（默认）或取最后一次。</li><li>达到及格线后是否允许继续刷分：默认不允许（避免占用考试资源），可配置允许。</li></ul>
+<h3 id="br-04-有效期与逾期"><span class="nw">BR-04</span> 有效期与逾期</h3>
+<ul><li>任务有效期 = [生效时间, 截止时间]。</li><li>生效前学员不可进入，显示&quot;任务将于 X 月 X 日开放&quot;。</li><li>逾期后：默认禁止进入；开启&quot;允许逾期学习&quot;则允许进入，但在报表中单独统计为&quot;逾期完成&quot;。</li><li>考试进行中跨越截止时间：以<strong>开考时间为准</strong>，允许完成本次考试。</li></ul>
+<h3 id="br-05-任务变更-加人-减人-延期"><span class="nw">BR-05</span> 任务变更（加人 / 减人 / 延期）</h3>
+<ul><li><strong>加人</strong>：新增人员从加入时刻开始计算自己的截止时间（沿用任务截止时间，不做顺延）；不影响存量人员。</li><li><strong>减人</strong>：被移除人员的任务实例置为&quot;已移除&quot;，保留学习记录但不再计入任务统计。</li><li><strong>延期</strong>：仅调整截止时间，已逾期人员恢复可学；已完成后状态不变。</li></ul>
+<h3 id="br-06-人员离职-停用"><span class="nw">BR-06</span> 人员离职 / 停用</h3>
+<ul><li>组织内离职（钉钉同步）→ 账号停用，未完成任务标记&quot;人员离职&quot;，从完成率分母中剔除（可配置是否剔除）。</li><li>组织外人员由管理员手工停用，规则同上。</li></ul>
+<h3 id="br-07-防作弊口径"><span class="nw">BR-07</span> 防作弊口径</h3>
+<ul><li>切屏：单次考试切屏次数上限默认 5 次，超限自动交卷并标记&quot;异常&quot;。</li><li>页面失焦、复制、右键、开发者工具打开均记录事件，累计到考试记录。</li><li>异常交卷的试卷仍需正常判分，但报表中单独标记，供业务方复核。</li></ul>
+<h3 id="br-08-学习时长统计口径"><span class="nw">BR-08</span> 学习时长统计口径</h3>
+<ul><li>视频：以播放器实际上报的播放时长累加，暂停、后台、倍速播放均按实际播放时长计（2 倍速看 10 分钟视频计 5 分钟）。</li><li>文档：以页面可见停留时长累加，单页停留上限 = 该页预计阅读时长 × 3（防挂机）。</li><li>单次学习会话超过 4 小时无操作，视为挂机，停止计时。</li></ul>
+<hr class="rule">
+<h2 id="7-非功能需求">7. 非功能需求</h2>
+<h3 id="7-1-性能与容量">7.1 性能与容量</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>项</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>账号容量</td><td>支持 8000 账号（已明确 4240，按 2 倍冗余规划）</td></tr>
+<tr><td>日活</td><td>1200（15%）</td></tr>
+<tr><td>峰值并发在线</td><td>800</td></tr>
+<tr><td>视频并发播放</td><td>200 路（约 300 Mbps 出口，需 CDN 承载）</td></tr>
+<tr><td>考试交卷峰值</td><td>全员考试场景下 200 QPS（最后 10 分钟集中交卷），要求不丢卷</td></tr>
+<tr><td>接口响应</td><td>查询类 P95 &lt; 500ms，写入类 P95 &lt; 800ms，交卷 P95 &lt; 1.5s</td></tr>
+<tr><td>视频首帧</td><td>&lt; 2s（4G 网络）</td></tr>
+<tr><td>单任务下发</td><td>8000 人下发在 60 秒内完成（异步）</td></tr>
+<tr><td>报表导出</td><td>5 万行以内 60 秒内产出</td></tr>
+</tbody></table></div>
+<h3 id="7-2-可用性">7.2 可用性</h3>
+<ul><li>核心链路（登录、学习、考试）可用性 ≥ 99.5%（工作时间）。</li><li>考试期间为关键保障窗口，禁止发布变更。</li><li>数据备份：MySQL 每日全备 + binlog 增量，RPO ≤ 5 分钟，RTO ≤ 30 分钟。</li></ul>
+<h3 id="7-3-安全与合规">7.3 安全与合规</h3>
+<ul><li>全站 HTTPS；密码不落地（无密码登录，仅验证码/免登）。</li><li>短信验证码：6 位数字，5 分钟有效，同号 60 秒内不可重复发送，同 IP 每小时上限 20 次，错误 5 次锁定 10 分钟。</li><li>越权防护：所有接口按租户 + 数据范围校验，禁止仅靠前端隐藏。</li><li>敏感信息：手机号在列表页脱敏展示（138****8888），导出需二次鉴权并记审计日志。</li><li>内容安全：上传资源做类型与大小校验，禁止可执行文件；播放地址签名防盗链。</li><li>日志脱敏：日志中不得出现完整手机号、验证码、token。</li><li>合规：学习记录、考试成绩保留 ≥ 3 年，满足审计追溯。</li></ul>
+<h3 id="7-4-兼容性">7.4 兼容性</h3>
+<ul><li>管理端：Chrome / Edge 最近两个大版本，1366×768 及以上。</li><li>学员端 H5：iOS 14+ Safari、Android 8+ 微信内置浏览器 / Chrome、钉钉内置浏览器。</li><li>分辨率：适配 320px–1440px 宽度。</li></ul>
+<h3 id="7-5-可观测性">7.5 可观测性</h3>
+<ul><li>结构化日志 + TraceId 全链路追踪。</li><li>关键指标埋点：登录成功率、播放成功率、交卷成功率、通知触达率。</li><li>告警：接口错误率 &gt; 1%、交卷失败、转码队列积压、短信余量不足、存储使用率 &gt; 80%。</li></ul>
+<hr class="rule">
+<h2 id="8-数据指标定义">8. 数据指标定义</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>指标</th><th>口径</th></tr></thead>
+<tbody>
+<tr><td>应学人数</td><td>任务下发去重后的人数 − 已移除人数 − 离职剔除人数</td></tr>
+<tr><td>开始人数</td><td>已生成任务实例快照的人数</td></tr>
+<tr><td>完成人数</td><td>满足 <span class="nw">BR-02</span> 完成条件的人数</td></tr>
+<tr><td>完成率</td><td>完成人数 / 应学人数</td></tr>
+<tr><td>平均学时</td><td>完成任务人员的有效学习时长均值</td></tr>
+<tr><td>及格率</td><td>考试通过人数 / 已参加考试人数</td></tr>
+<tr><td>平均分</td><td>按 <span class="nw">BR-03</span> 取值策略后的分数均值</td></tr>
+<tr><td>触达率</td><td>通知发送成功人数 / 应通知人数</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="9-待确认项与建议结论">9. 待确认项与建议结论</h2>
+<blockquote>原文档 2.2 节的 6 项待确认，本版给出建议方案。标注「已定」的按建议方案进入设计；标注「待业务确认」的需在评审会上拍板。</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>待确认项</th><th>建议结论</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>T-01</td><td>组织外人员的登录路径、登录方式、信息接收方式</td><td><strong>H5 + 手机号验证码</strong>；通知走短信 + 站内信，链接通过短信/微信群/钉钉外部群分发；不依赖钉钉身份</td><td>已定</td></tr>
+<tr><td>T-02</td><td>课程引用模式使用频率（视频 → 课程 → 学习项目）</td><td>保留三层模型：资源 → 课程 → 任务。允许课程直接引用资源，也允许任务直接挂单个资源（轻量场景），避免小场景被迫建课</td><td>已定</td></tr>
+<tr><td>T-03</td><td>调研问卷 / 直播 / 实操作业使用频率</td><td>一期不做；问卷外接问卷星（以链接形式挂在任务中，仅记录&quot;已完成&quot;），直播外接钉钉/腾讯会议（记录观看回填），实操作业二期做&quot;提交 + 人工评分&quot;</td><td>待业务确认使用频率</td></tr>
+<tr><td>T-04</td><td>主观题简答题、实操作业的评分方式</td><td>简答题：人工阅卷（按题批改，支持评分要点勾选）；实操作业：二期支持&quot;附件/图片提交 + 人工打分&quot;；均不做 AI 自动评分</td><td>已定</td></tr>
+<tr><td>T-05</td><td>同一学习项目下，是否部分人是任务、部分人是自学</td><td>支持。任务内每个学员有独立实例，可标记为&quot;必学（任务）&quot;或&quot;选学（自学）&quot;，选学不计入完成率分母</td><td>待业务确认</td></tr>
+<tr><td>T-06</td><td>学习项目分类、试题分类的区别</td><td>学习项目分类 = 业务分类（新人/安全/履约/客服/代理），用于报表归口；试题分类 = 知识点分类，用于组卷抽题。两者独立维护，不共用</td><td>已定</td></tr>
+<tr><td>T-07</td><td>信息安全培训覆盖范围</td><td>需确认是全员还是特定岗位（涉及账号规模从 1500 到 8000 的差异）</td><td>待业务确认</td></tr>
+<tr><td>T-08</td><td>线下代理商账号规模</td><td>需业务方给出预估数，影响容量与短信成本测算</td><td>待业务确认</td></tr>
+<tr><td>T-09</td><td>历史数据迁移</td><td>酷学院学习记录是否迁移？建议仅迁移&quot;近 1 年已完成记录&quot;用于审计追溯，不迁移过程数据</td><td>待业务确认</td></tr>
+<tr><td>T-10</td><td>短信通道与预算</td><td>需确认使用现有短信服务商，日发送量与预算上限</td><td>待 IT 确认</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="10-里程碑与验收">10. 里程碑与验收</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>阶段</th><th>交付内容</th><th>验收方式</th></tr></thead>
+<tbody>
+<tr><td>M1 需求冻结</td><td>本文档评审通过，待确认项全部闭环</td><td>评审会签字</td></tr>
+<tr><td>M2 方案设计</td><td>《方案设计 v1.0》评审通过，接口契约冻结</td><td>技术评审</td></tr>
+<tr><td>M3 核心链路可用</td><td>资源/课程/题库/试卷/任务/学习/考试全链路跑通（内部测试）</td><td>冒烟测试用例全通过</td></tr>
+<tr><td>M4 业务试点</td><td>选 1 个业务线（建议新人入职培训）真实跑一期</td><td>业务方确认完成率与报表准确</td></tr>
+<tr><td>M5 全量切换</td><td>4 类业务全部迁移，酷学院退订</td><td>功能对照清单 100% 覆盖</td></tr>
+</tbody></table></div>
+<p><strong>验收标准</strong>：第 1.3 节成功度量全部达成 + 功能对照清单逐项签字确认。</p>
+<hr class="rule">
+<p><em>本文档由需求骨架补充完善而成，标注「待业务确认」的 5 项需在 M1 评审会闭环。</em></p>
+</article><article class="doc" data-key="design">
+<h1 id="企业学习平台方案设计">企业学习平台方案设计</h1>
+<p><strong>版本：v1.2　|　日期：<span class="nw">2026-12-03</span>　|　配套文档：《企业学习平台需求文档 v1.1》《方案对比与合并决策》</strong></p>
+<blockquote><strong>v1.2 变更</strong>（合并 <code>DESIGN.md</code> 的工程控制点）： - 新增 <span class="nw">ADR-09</span>~11（outbox 可靠投递、事件命名与信封、日志 userHash）与 4.11 节 - 统一响应结构补充 <code>requestId / retryable / details</code>；错误码补 409/429/503 处置 - 第 11 章：日志分层由 4 类扩为 6 层；字段规范改 W3C <code>traceparent</code> + <code>userHash</code> + <code>schemaVersion</code> + <code>result</code> 枚举；事件命名由下划线改为点号 <code>domain.object.action</code>；日志导出改双档（自助 / 合规）并采用独立接口契约；新增 11.9 SLI/SLO - 第 12 章：补 canary 灰度与回滚阈值、值班分层 L1/L2/L3、8 个具名 runbook、每日对账与修复边界、变更窗口、架构审计结论表 - 新增附录 B 事件命名映射；冲突项决策见《方案对比与合并决策》  v1.1：第 11 章由 6 行表格重写为完整日志/埋点/异常诊断体系；新增第 12 章上线准备。</blockquote>
+<h2 id="1-设计目标与约束">1. 设计目标与约束</h2>
+<h3 id="1-1-设计目标">1.1 设计目标</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>目标</th><th>设计响应</th></tr></thead>
+<tbody>
+<tr><td>功能等价替代酷学院</td><td>领域模型对齐&quot;资源 → 课程 → 题库 → 试卷 → 任务 → 学习/考试&quot;链路，功能点逐条映射 FR 编号</td></tr>
+<tr><td>8000 账号、800 并发、200 路视频</td><td>无状态应用水平扩容 + 视频走 CDN + 交卷写路径削峰</td></tr>
+<tr><td>组织内免登 / 组织外手机号</td><td>统一账号模型 + 多身份绑定（Identity Provider 抽象）</td></tr>
+<tr><td>内容版本可控（<span class="nw">BR-01</span>）</td><td>内容全版本化 + 任务实例首次触达快照</td></tr>
+<tr><td>数据自主可对接</td><td>领域事件 + 开放接口，学习/考试结果标准化输出</td></tr>
+<tr><td>可演进</td><td>模块化单体起步，按压力边界拆分，不做过度微服务</td></tr>
+</tbody></table></div>
+<h3 id="1-2-约束">1.2 约束</h3>
+<ul><li><strong>后端 Java</strong>（团队既有栈），<strong>前端 Node 技术栈</strong>。</li><li>组织内身份以钉钉通讯录为唯一主数据源，不自建 HR 主数据。</li><li>外部人员不进入钉钉组织，手机号为唯一账号标识。</li><li>一期不做直播推流、不做问卷引擎、不做 AI 判分。</li><li>视频必须走 CDN，应用服务器不承载视频流量。</li></ul>
+<p><strong>规模与恢复目标</strong>（与《方案对比与合并决策》C1/C3 一致）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>项</th><th>取值</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>账号规模</td><td>8000（上限 1 万）</td><td>4240 已确认 + 代理商 + 全员安全培训</td></tr>
+<tr><td>峰值在线</td><td>840</td><td>日活 1200 × 70%</td></tr>
+<tr><td>考试并发</td><td>常规 300 / 峰值 200 QPS 交卷</td><td>峰值档取决于信息安全是否全员（D-01）</td></tr>
+<tr><td>RPO</td><td>≤ 5 分钟</td><td>MySQL 主从 + binlog 持续归档</td></tr>
+<tr><td>RTO</td><td>应用层 ≤ 30 分钟；含对账的完整恢复 ≤ 2 小时</td><td>分层定义，避免用单一口径掩盖真实恢复时间</td></tr>
+</tbody></table></div>
+<h3 id="1-3-关键设计决策-adr-摘要">1.3 关键设计决策（ADR 摘要）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>编号</th><th>决策</th><th>备选</th><th>结论与理由</th></tr></thead>
+<tbody>
+<tr><td><span class="nw">ADR-01</span></td><td>模块化单体（单库多模块）起步</td><td>一开始拆微服务</td><td>8000 账号规模下微服务带来的运维与分布式事务成本远大于收益。按 Maven 多模块划分边界，为后续拆分留好接口</td></tr>
+<tr><td><span class="nw">ADR-02</span></td><td>内容&quot;版本化 + 不可变发布&quot;</td><td>直接改内容</td><td>需求要求&quot;已开始的任务不受变更影响&quot;，必须版本化；不可变版本让快照只需存版本 ID</td></tr>
+<tr><td><span class="nw">ADR-03</span></td><td>任务实例&quot;首次触达快照&quot;（Lazy Snapshot）</td><td>下发时锁版本 / 每人复制内容</td><td>下发锁版本与 <span class="nw">BR-01</span> 第 2 条冲突；每人复制内容数据膨胀。Lazy 方案同时满足两条规则且只存版本引用</td></tr>
+<tr><td><span class="nw">ADR-04</span></td><td>视频 HLS + <span class="nw">AES-128</span> + 签名 URL + CDN</td><td>mp4 直链</td><td>mp4 直链易被下载传播；HLS 支持多码率自适应与切片加密，且 CDN 回源成本低</td></tr>
+<tr><td><span class="nw">ADR-05</span></td><td>学习进度心跳走 Redis 聚合，定时落库</td><td>每次心跳写 MySQL</td><td>1200 在线 × 每 15s ≈ 80 QPS 写放大，Redis 聚合后按分钟批量落库，写压力降两个数量级</td></tr>
+<tr><td><span class="nw">ADR-06</span></td><td>交卷走&quot;本地落盘 + 异步判分&quot;</td><td>同步判分后返回</td><td>200 QPS 突发下同步判分易超时导致丢卷。交卷只做校验与持久化，判分异步，前端轮询/推送结果</td></tr>
+<tr><td><span class="nw">ADR-07</span></td><td>前端 Node 栈（Vue 3 + Vite），管理端与 H5 分离打包</td><td>单 SPA 双端</td><td>管理端重表格/表单，H5 重播放器/弱网，共用组件库反而互相拖累体积。共用 <code>core</code> 包（API 客户端、类型、鉴权）</td></tr>
+<tr><td><span class="nw">ADR-08</span></td><td>短信验证码 + JWT（短期）+ Redis 会话</td><td>纯 Session</td><td>无状态横向扩容；JWT 存 userId/tenantId/roles，敏感操作二次校验</td></tr>
+<tr><td><span class="nw">ADR-09</span></td><td><strong>Outbox 模式</strong>：业务事实与 <code>outbox_event</code> 同事务写入，relay 异步发布</td><td>直接投 MQ</td><td>直接投递在&quot;事务已提交、MQ 未发出&quot;的窗口会永久丢事件（通知漏发、统计缺失且难以发现）。outbox 把投递变成可重放</td></tr>
+<tr><td><span class="nw">ADR-10</span></td><td>事件命名 <code>domain.object.action</code>（点号）+ 统一事件信封</td><td>下划线扁平命名</td><td>点号可按前缀分组检索与授权（<code>exam.*</code>），下划线不能；信封固定 <code>eventId/schemaVersion/producer/actorHash</code> 便于幂等与演进</td></tr>
+<tr><td><span class="nw">ADR-11</span></td><td>日志用户标识用 <code>userHash</code>（HMAC-SHA-256 + 密钥版本）</td><td>直接记 accountId / 手机号</td><td>日志平台权限比业务库宽松，存可逆标识等于泄露用户身份；HMAC 可关联不可还原</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="2-技术选型">2. 技术选型</h2>
+<h3 id="2-1-后端">2.1 后端</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>层</th><th>选型</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>语言/运行时</td><td>Java 17</td><td>LTS，虚拟线程可选</td></tr>
+<tr><td>框架</td><td>Spring Boot 3.2</td><td>Web、Validation、Actuator</td></tr>
+<tr><td>持久层</td><td>MyBatis-Plus 3.5</td><td>团队熟悉，SQL 可控，便于复杂报表</td></tr>
+<tr><td>数据库</td><td>MySQL 8.0（主从）</td><td>一主两从，读写分离</td></tr>
+<tr><td>缓存</td><td>Redis 7</td><td>会话、验证码、进度聚合、分布式锁、限流</td></tr>
+<tr><td>消息队列</td><td>RocketMQ 5</td><td>任务下发、转码回调、判分、通知、统计事件</td></tr>
+<tr><td>对象存储</td><td>MinIO（私有化）/ 阿里云 OSS</td><td>抽象 <code>StorageService</code> 接口，可切换</td></tr>
+<tr><td>定时任务</td><td>XXL-Job</td><td>组织全量对账、提醒扫描、报表预聚合、过期任务扫描</td></tr>
+<tr><td>视频处理</td><td>FFmpeg + 独立转码 Worker</td><td>独立部署，CPU 密集，与业务应用隔离</td></tr>
+<tr><td>全文检索（可选）</td><td>Elasticsearch 8</td><td>一期用 MySQL LIKE 满足，题库/用户量大后再上</td></tr>
+<tr><td>文档预览</td><td>LibreOffice（转 PDF）+ PDF.js</td><td>Office 文档统一转 PDF 预览</td></tr>
+</tbody></table></div>
+<h3 id="2-2-前端-node-技术栈">2.2 前端（Node 技术栈）</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>项</th><th>选型</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>运行时</td><td>Node.js 20 LTS</td><td>构建与 BFF</td></tr>
+<tr><td>框架</td><td>Vue 3.4 + TypeScript</td><td>Composition API</td></tr>
+<tr><td>构建</td><td>Vite 5</td><td>双入口分别打包</td></tr>
+<tr><td>状态</td><td>Pinia</td><td>—</td></tr>
+<tr><td>管理端 UI</td><td>Element Plus</td><td>表格、表单、树选择</td></tr>
+<tr><td>移动端 UI</td><td>Vant 4</td><td>轻量、移动优先</td></tr>
+<tr><td>视频</td><td>hls.js + 自研播放器壳</td><td>统一进度上报、防拖拽、断点</td></tr>
+<tr><td>富文本</td><td>Tiptap</td><td>图文资源、题干编辑</td></tr>
+<tr><td>图表</td><td>ECharts 5</td><td>报表看板</td></tr>
+<tr><td>请求</td><td>Axios + 统一拦截器</td><td>鉴权、重试、错误码映射</td></tr>
+<tr><td>BFF（可选）</td><td>NestJS</td><td>一期不引入，前端直连 Java 网关；聚合场景多时再加</td></tr>
+</tbody></table></div>
+<h3 id="2-3-基础设施">2.3 基础设施</h3>
+<p>Docker + Docker Compose（一期单机/双机）→ K8s（扩容后）。Nginx 做静态资源与反向代理，CDN 承载视频与静态资源。</p>
+<hr class="rule">
+<h2 id="3-总体架构">3. 总体架构</h2>
+<h3 id="3-1-分层架构">3.1 分层架构</h3>
+<pre class="code"><code>┌─────────────────────────────────────────────────────────────────────┐
+│  接入层                                                              │
+│  管理端 SPA (Vue3+ElementPlus)   学员端 H5 (Vue3+Vant)   钉钉工作台   │
+└───────────────┬──────────────────────────┬──────────────────────────┘
+                │ HTTPS                    │ HTTPS
+┌───────────────▼──────────────────────────▼──────────────────────────┐
+│  网关层  Nginx / Spring Cloud Gateway                                │
+│  路由 · 静态资源 · 限流 · 鉴权前置 · 灰度                              │
+└───────────────┬─────────────────────────────────────────────────────┘
+                │
+┌───────────────▼─────────────────────────────────────────────────────┐
+│  应用层  learn-platform (Spring Boot, 无状态, 可水平扩容)             │
+│  ┌──────────┬──────────┬──────────┬──────────┬──────────┬─────────┐ │
+│  │ auth     │ org      │ content  │ exam     │ task     │ stat    │ │
+│  │ 身份认证 │ 组织账号 │ 资源/课程 │ 题库/试卷 │ 任务/学习 │ 统计报表 │ │
+│  └──────────┴──────────┴──────────┴──────────┴──────────┴─────────┘ │
+│  ┌──────────────────────┬──────────────────────┬──────────────────┐ │
+│  │ notify 通知           │ sys 权限/字典/审计    │ open 开放接口     │ │
+│  └──────────────────────┴──────────────────────┴──────────────────┘ │
+└───┬──────────┬───────────┬───────────┬───────────┬──────────────────┘
+    │          │           │           │           │
+┌───▼───┐ ┌────▼────┐ ┌────▼────┐ ┌────▼────┐ ┌───▼──────────────┐
+│MySQL  │ │ Redis   │ │RocketMQ │ │ MinIO   │ │ XXL-Job 调度      │
+│主从   │ │ 缓存/锁 │ │ 异步解耦 │ │ 对象存储 │ │ 对账/扫描/预聚合  │
+└───────┘ └─────────┘ └────┬────┘ └────┬────┘ └──────────────────┘
+                           │           │
+                    ┌──────▼───────────▼──────┐    ┌──────────────┐
+                    │ 异步 Worker 集群         │    │  CDN         │
+                    │ 转码 / 判分 / 导出 / 通知│    │ 视频切片分发  │
+                    └──────────────────────────┘    └──────────────┘
+                           │
+                    ┌──────▼───────────────────────────────┐
+                    │ 外部系统：钉钉开放平台 · 短信服务商    │
+                    └──────────────────────────────────────┘</code></pre>
+<h3 id="3-2-模块边界与依赖">3.2 模块边界与依赖</h3>
+<pre class="code"><code>lp-common      通用：Result、异常、工具、TraceId、租户上下文
+lp-domain      领域模型与仓储接口（无框架依赖）
+lp-infra       仓储实现、MQ、Redis、存储、外部客户端（钉钉/短信）
+lp-auth        登录、会话、权限点、数据范围
+lp-org         组织、用户、标签、分组
+lp-content     资源、课程、版本
+lp-exam        题库、试卷、考试、判分、阅卷
+lp-task        任务、实例、快照、进度、完成判定
+lp-stat        指标计算、报表、导出
+lp-notify      模板、通道、触达记录
+lp-sys         角色权限、字典、审计日志
+lp-admin-api   管理端 REST 接口
+lp-open-api    学员端 / H5 / 开放接口
+lp-job         XXL-Job 执行器
+lp-worker      转码/判分/导出/通知消费者（独立进程）</code></pre>
+<p>依赖方向：<code>api → application → domain ← infra</code>。跨模块调用只走 application 层的 Service 接口，禁止直接引用其他模块的 Mapper。</p>
+<h3 id="3-3-何时拆微服务">3.3 何时拆微服务</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>触发条件</th><th>拆分对象</th></tr></thead>
+<tbody>
+<tr><td>考试交卷峰值持续 &gt; 500 QPS</td><td>exam 独立部署 + 独立库</td></tr>
+<tr><td>视频转码积压影响主应用 CPU</td><td>worker 已独立，仅需扩容</td></tr>
+<tr><td>报表查询拖慢业务库</td><td>stat 独立只读库（读从库/数仓）</td></tr>
+<tr><td>组织规模 &gt; 5 万账号</td><td>org 独立部署</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="4-关键设计">4. 关键设计</h2>
+<h3 id="4-1-身份认证与多端登录">4.1 身份认证与多端登录</h3>
+<h4 id="4-1-1-账号模型">4.1.1 账号模型</h4>
+<p>一个&quot;人&quot;只有一个 <code>account</code>，可以有多个 <code>auth_identity</code>：</p>
+<pre class="code"><code>account (账号主记录)
+  ├── auth_identity: DINGTALK  (ding_user_id, union_id)   ← 组织内
+  ├── auth_identity: MOBILE    (phone, 已验证)            ← 组织外 / 内部降级
+  └── auth_identity: WECHAT    (预留，open_id)</code></pre>
+<ul><li><code>account.type</code>：<code>INTERNAL</code>（钉钉在册）/ <code>EXTERNAL</code>（外部人员）。</li><li><code>account.tenant_id</code>：数据隔离键。</li><li>手机号在 <code>auth_identity</code> 上加<strong>唯一索引 (tenant_id, identity_type, identifier)</strong>，从数据库层保证一号一账号。</li></ul>
+<h4 id="4-1-2-组织内免登时序">4.1.2 组织内免登时序</h4>
+<pre class="code"><code>浏览器/钉钉        前端              网关              auth 服务           钉钉开放平台
+    │  打开应用      │                 │                  │                    │
+    ├───────────────&gt;│ 取免登 code     │                  │                    │
+    │                ├────────────────&gt;│  POST /auth/dingtalk/login            │
+    │                │                 ├─────────────────&gt;│                    │
+    │                │                 │                  ├─ code → userid ──&gt;│
+    │                │                 │                  │&lt;─ userid/unionid ──┤
+    │                │                 │                  ├─ 查 auth_identity  │
+    │                │                 │                  │  (未命中→拒绝/引导) │
+    │                │                 │                  ├─ 签发 JWT+refresh  │
+    │                │                 │&lt;─────────────────┤                    │
+    │                │&lt;────────────────┤  {token, user}   │                    │</code></pre>
+<ul><li>钉钉免登失败（非本组织成员 / 应用未授权）→ 返回 <code>AUTH_DINGTALK_NOT_MEMBER</code>，前端引导到手机号登录页。</li><li>钉钉应用需订阅通讯录事件（<code>user_add_org</code>、<code>user_leave_org</code>、<code>user_modify_org</code>、<code>org_dept_create/modify/delete</code>）。</li></ul>
+<h4 id="4-1-3-组织外手机号登录">4.1.3 组织外手机号登录</h4>
+<pre class="code"><code>① POST /auth/sms/send   { phone, scene: LOGIN }
+   ├─ 频控：同号 60s/次，日 10 次；同 IP 每小时 20 次
+   ├─ 校验 phone 是否存在于 auth_identity（不存在 → 返回「账号未开通，请联系管理员」）
+   ├─ 生成 6 位码，存 Redis: sms:login:{phone} = code, TTL 300s
+   └─ 投递短信（异步，失败不影响接口返回，记录触达）
+
+② POST /auth/mobile/login { phone, code }
+   ├─ 校验码（错误计数 +1，5 次锁 10 分钟）
+   ├─ 查 auth_identity → account
+   ├─ account.status = DISABLED → 拒绝
+   └─ 签发 JWT（access 2h）+ refresh token（7d，存 Redis 可吊销）</code></pre>
+<p><strong>安全要点</strong>：验证码校验采用「先校验后删除」的原子 Lua 脚本，避免并发重放；登录成功后立即删除验证码。</p>
+<h4 id="4-1-4-会话与权限">4.1.4 会话与权限</h4>
+<ul><li>JWT 载荷：<code>{uid, tid, roles[], scope, exp}</code>，不放敏感信息。</li><li>服务端不存 session，但保留 <code>token_version</code>（Redis），改密码/停用/强制下线时自增使旧 token 失效。</li><li>权限模型：<code>role → permission_point</code>，数据范围 <code>scope</code>（ALL / BIZ_LINE / SELF）。</li><li>数据范围拦截在 Mapper 层通过 MyBatis 拦截器自动追加 <code>WHERE</code> 条件（<code>creator_id = ?</code> 或 <code>biz_line IN (...)</code>），避免每个接口手写。</li></ul>
+<h3 id="4-2-组织架构同步">4.2 组织架构同步</h3>
+<p>双通道保障一致性：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>通道</th><th>触发</th><th>处理</th></tr></thead>
+<tbody>
+<tr><td>事件订阅（实时）</td><td>钉钉回调</td><td>验签 → 幂等去重（事件 ID 存 Redis 24h）→ 增量更新 → 投递 <code>org.changed</code> 事件</td></tr>
+<tr><td>定时全量对账（兜底）</td><td>每日 02:00</td><td>拉全量部门/人员 → 与本地 diff → 补齐缺失、标记多余为 <code>PENDING_OFFBOARD</code> → 人工确认后停用</td></tr>
+</tbody></table></div>
+<ul><li>事件丢失（钉钉回调失败）由全量对账兜底，不做重试风暴。</li><li>部门树本地存储 <code>parent_id + path</code>（如 <code>/1/12/123/</code>），便于子树查询（<code>path LIKE &#x27;/1/12/%&#x27;</code>）。</li><li>外部组织架构完全本地维护，不参与钉钉对账，但复用同一张 <code>org_dept</code> / <code>org_user</code> 表，用 <code>source</code> 字段区分（<code>DINGTALK</code> / <code>MANUAL</code> / <code>IMPORT</code>）。</li></ul>
+<h3 id="4-3-内容版本化与任务快照-核心">4.3 内容版本化与任务快照（核心）</h3>
+<h4 id="4-3-1-版本模型">4.3.1 版本模型</h4>
+<pre class="code"><code>course (课程，逻辑实体，稳定 ID)
+  └── course_version (版本，version_no 递增，status: DRAFT/PUBLISHED/ARCHIVED)
+        └── course_chapter (章节，快照内独立存储)
+              └── course_item (内容项，引用 asset_version_id)
+
+paper (试卷，逻辑实体)
+  └── paper_version (版本)
+        ├── paper_question (题目快照：question_id + question_version_id + 分值 + 排序)
+        └── paper_rule (抽题规则快照：知识点/难度/数量/分值)</code></pre>
+<p><strong>关键原则</strong>：发布即冻结。<code>course_version</code> 发布后其下章节、内容项<strong>不可修改</strong>；编辑课程时若存在 <code>PUBLISHED</code> 版本，则自动创建新的 <code>DRAFT</code> 版本。这样任何已发布版本都是不可变对象，可以被安全引用。</p>
+<h4 id="4-3-2-任务实例首次触达快照">4.3.2 任务实例首次触达快照</h4>
+<pre class="code"><code>task (任务定义)
+  ├── course_id      ← 指向逻辑实体，不指向版本
+  ├── paper_id       ← 同上
+  └── rule_json      ← 完成规则、时间、通知策略
+
+task_assignment (任务实例：task × user)
+  ├── state: NOT_STARTED | IN_PROGRESS | COMPLETED | OVERDUE | REMOVED
+  ├── snapshot_id    ← 首次进入时生成，之后固定
+  └── ...
+
+assignment_snapshot (快照，1:1 with assignment)
+  ├── course_version_id
+  ├── paper_version_id
+  ├── rule_json      ← 规则快照（防止任务规则被改动影响进行中的人）
+  └── created_at</code></pre>
+<p><strong>首次触达判定与幂等</strong>：</p>
+<pre class="code"><code class="lang-java">// 伪代码
+@Transactional
+public AssignmentSnapshot ensureSnapshot(Long assignmentId) {
+    AssignmentSnapshot s = snapshotMapper.selectByAssignment(assignmentId);
+    if (s != null) return s;                       // 已快照，直接返回
+
+    // 唯一索引 (assignment_id) 保证并发下只有一个成功
+    Long cvId = courseVersionMapper.selectLatestPublished(task.courseId);
+    Long pvId = paperVersionMapper.selectLatestPublished(task.paperId);
+
+    try {
+        snapshotMapper.insert(new AssignmentSnapshot(assignmentId, cvId, pvId, ruleJson));
+    } catch (DuplicateKeyException e) {
+        return snapshotMapper.selectByAssignment(assignmentId);  // 并发兜底
+    }
+    assignmentMapper.updateState(assignmentId, IN_PROGRESS, now());
+    return ...;
+}</code></pre>
+<ul><li><strong>并发安全</strong>：<code>assignment_snapshot.assignment_id</code> 建唯一索引，靠数据库保证&quot;只生成一次&quot;。</li><li><strong>规则也快照</strong>：任务规则（如完成阈值从 100% 改成 80%）变更不应影响已开始的人，故规则一并快照。</li><li><strong>下架兜底</strong>：若 <code>selectLatestPublished</code> 返回空（内容全下架），任务对该学员显示&quot;内容已下架&quot;，不阻塞其他人。</li></ul>
+<h4 id="4-3-3-为什么不用-下发时锁版本">4.3.3 为什么不用&quot;下发时锁版本&quot;</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>方案</th><th>是否满足 <span class="nw">BR-01</span> 第 1 条</th><th>是否满足 <span class="nw">BR-01</span> 第 2 条</th><th>数据成本</th></tr></thead>
+<tbody>
+<tr><td>下发时锁版本</td><td>✅</td><td>❌（管理员修完课再下发，已下发未开始的人仍跑旧内容）</td><td>低</td></tr>
+<tr><td>每人复制内容</td><td>✅</td><td>✅</td><td>极高（8000 人 × 内容副本）</td></tr>
+<tr><td><strong>首次触达快照</strong></td><td>✅</td><td>✅</td><td>极低（每人 1 行）</td></tr>
+</tbody></table></div>
+<h3 id="4-4-媒体处理链路">4.4 媒体处理链路</h3>
+<pre class="code"><code>前端分片上传
+   │ ① POST /assets/upload/init  → 返回 uploadId + 已上传分片列表（支持秒传/续传）
+   │ ② PUT  /assets/upload/part  → 直传对象存储（预签名 URL，不过应用服务器）
+   │ ③ POST /assets/upload/complete → 合并分片，落 asset 记录（status=UPLOADED）
+   ▼
+MQ: asset.uploaded
+   ▼
+转码 Worker（FFmpeg）
+   ├─ 探测时长/分辨率/码率 → 更新 asset 元数据
+   ├─ 多码率转码：1080p(3Mbps) / 720p(1.5Mbps) / 480p(800kbps)
+   ├─ HLS 切片（6s/片）+ AES-128 加密（key 存 KMS/独立接口，按签名下发）
+   ├─ 生成封面（第 3 秒截帧，可手工替换）
+   ├─ 上传切片到对象存储（CDN 回源）
+   └─ 更新 asset status=READY，写 play_url_template</code></pre>
+<p><strong>播放鉴权</strong>：前端请求 <code>/assets/{id}/play-token</code> → 后端校验任务权限与快照归属 → 返回带签名的 m3u8 地址（有效期 2h，绑定 userId+IP 段）。key 请求同样走签名接口，杜绝离线下载。</p>
+<p><strong>文档预览</strong>：上传后异步用 LibreOffice 转 PDF，前端 PDF.js 渲染，逐页上报停留时长。</p>
+<h3 id="4-5-学习进度与防作弊">4.5 学习进度与防作弊</h3>
+<h4 id="4-5-1-心跳与聚合">4.5.1 心跳与聚合</h4>
+<pre class="code"><code>播放器每 15s 上报：POST /study/heartbeat
+  { assignmentId, itemId, position, playedDelta, event: PLAY|PAUSE|SEEK|END }
+        │
+        ├─ 校验：position 是否跳跃（防拖拽）、playedDelta ≤ 上报间隔 × 倍速上限
+        ├─ Redis 累加：HINCRBY study:acc:{assignmentId} {itemId} playedDelta
+        └─ 更新 position：HSET study:pos:{assignmentId} {itemId} position
+
+每分钟 XXL-Job 将 Redis 聚合结果批量刷入 study_progress 表</code></pre>
+<ul><li><strong>写压力</strong>：1200 在线 × 4 次/分钟 = 80 QPS 打到 Redis（单实例轻松承载），MySQL 只承受每分钟一次批量 upsert。</li><li><strong>防拖拽</strong>：<code>position</code> 与上次位置差值 &gt; <code>playedDelta × 3</code> 时判定为跳播，超出部分不计入有效时长；若配置&quot;禁止拖动&quot;，前端直接锁进度条，后端二次校验。</li><li><strong>挂机检测</strong>：连续 4 小时无 <code>PLAY</code> 事件，停止累加。</li></ul>
+<h4 id="4-5-2-完成判定">4.5.2 完成判定</h4>
+<pre class="code"><code>study_progress 更新后 → 投递 study.progress.changed
+   ▼
+task 服务消费 → 判断课程完成率 = 已完成必修项 / 必修项总数
+   ├─ 未达阈值 → 更新 assignment.progress_pct
+   └─ 达阈值 → 检查考试条件（若有）→ 满足则置 COMPLETED</code></pre>
+<p>完成判定<strong>幂等</strong>：以 <code>assignment.state</code> 为唯一真相，更新时带 <code>WHERE state != &#x27;COMPLETED&#x27;</code> 条件，避免重复触发证书/通知。</p>
+<h3 id="4-6-考试引擎">4.6 考试引擎</h3>
+<h4 id="4-6-1-开考">4.6.1 开考</h4>
+<pre class="code"><code>POST /exam/attempts/start { assignmentId }
+  ① 校验：任务有效期、剩余次数、是否已及格（禁止刷分策略）
+  ② 取快照试卷版本 → 若为随机组卷，按 paper_rule 实时抽题 → 固化到 exam_attempt.question_snapshot
+  ③ 生成 attempt（status=IN_PROGRESS），记录 started_at、deadline = now + 时长
+  ④ 返回题目（不含答案）+ 剩余秒数 + 已答内容（断点续考）</code></pre>
+<p><strong>随机组卷固化</strong>：抽题结果必须落到 <code>exam_attempt.question_snapshot</code>（JSON），否则重进时题目会变。这是断点续考的前提。</p>
+<h4 id="4-6-2-答题暂存">4.6.2 答题暂存</h4>
+<ul><li>前端每次切题 / 每 10s 自动暂存：<code>POST /exam/attempts/{id}/answers</code>（批量提交本次变更）。</li><li>后端只做 upsert 到 <code>exam_answer</code>，不判分。</li><li>断网时前端本地存 localStorage，恢复后补传（带 <code>clientSeq</code> 去重）。</li></ul>
+<h4 id="4-6-3-交卷-削峰设计">4.6.3 交卷（削峰设计）</h4>
+<pre class="code"><code>POST /exam/attempts/{id}/submit
+  ① 校验 attempt 状态与归属（幂等：已提交直接返回原结果）
+  ② 落 exam_attempt(status=SUBMITTED, submitted_at, switch_count, ip, ua)
+  ③ 落 exam_answer 最终版
+  ④ 投递 MQ: exam.submitted
+  ⑤ 立即返回 { status: GRADING }（不等待判分）
+
+判分 Worker 消费 exam.submitted
+  ├─ 客观题判分（单选/多选/判断/填空，按题目版本答案）
+  ├─ 全部客观题 → 直接出总分，attempt.status=GRADED
+  └─ 含主观题 → attempt.status=PENDING_REVIEW，进入阅卷队列
+        ▼
+  更新 assignment（最高分/最后一次策略）→ 触发完成判定 → 投递通知</code></pre>
+<p><strong>为什么异步</strong>：全员考试最后 10 分钟集中交卷，200 QPS 峰值下同步判分（含主观题解析、更新统计）会让事务变长、连接池打满。交卷只做两次写 + 一次投递，P95 可控制在 300ms 内。前端交卷后轮询 <code>/exam/attempts/{id}/result</code>（1s 间隔，最多 30s）或由服务端通过 SSE 推送。</p>
+<p><strong>幂等</strong>：<code>exam_attempt</code> 上 <code>WHERE id=? AND status=&#x27;IN_PROGRESS&#x27;</code> 条件更新，重复提交返回首次结果。</p>
+<h4 id="4-6-4-防作弊">4.6.4 防作弊</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>手段</th><th>实现</th></tr></thead>
+<tbody>
+<tr><td>限时</td><td>服务端 <code>deadline</code> 为准，前端倒计时仅展示；超时提交由服务端兜底（XXL-Job 扫描 <code>IN_PROGRESS</code> 且 <code>deadline &lt; now</code> 的 attempt 强制交卷）</td></tr>
+<tr><td>切屏</td><td><code>visibilitychange</code> / <code>blur</code> 事件上报，<code>switch_count</code> 累加；超限服务端强制交卷</td></tr>
+<tr><td>防复制</td><td>CSS <code>user-select: none</code> + 禁用右键 + 禁用 <code>Ctrl+C</code></td></tr>
+<tr><td>题目乱序</td><td>开考时按 attempt 维度打乱题序与选项序，固化在 <code>question_snapshot</code></td></tr>
+<tr><td>设备指纹</td><td>记录 UA + IP + 屏幕分辨率，同一 attempt 换设备告警</td></tr>
+</tbody></table></div>
+<h3 id="4-7-任务下发-异步-分片-幂等">4.7 任务下发（异步、分片、幂等）</h3>
+<pre class="code"><code>POST /tasks/{id}/publish
+  ① 解析下发对象 → 展开为用户 ID 集合（部门含子部门、标签、组织节点）→ 去重
+  ② 若人数 &gt; 5000 或含外部人员 → 异步执行，返回 jobId
+  ③ 分片写入：按 500 人/批，INSERT IGNORE task_assignment（唯一索引 task_id+user_id）
+  ④ 每批完成投递 task.assigned 事件（通知用）
+  ⑤ 更新 task.status=PUBLISHED，记录 total_count</code></pre>
+<ul><li><strong>去重</strong>：<code>task_assignment</code> 唯一索引 <code>(task_id, user_id)</code>，重复下发不产生重复实例。</li><li><strong>对象快照</strong>：下发瞬间把命中人员固化到实例表，避免后续组织变动导致&quot;应学人数&quot;漂移。</li><li><strong>通知解耦</strong>：下发与通知分离，通知失败可单独重试，不影响任务可用。</li></ul>
+<h3 id="4-8-消息通知">4.8 消息通知</h3>
+<pre class="code"><code>notify 服务
+  ├── 模板：notify_template(code, channel, title_tpl, body_tpl, variables)
+  ├── 路由策略：按 account.type 选通道
+  │     INTERNAL → 钉钉工作通知 + 待办
+  │     EXTERNAL → 短信 + 站内信
+  ├── 频控：Redis 计数器（同号日上限 5 条）
+  ├── 发送：适配器模式 DingTalkSender / SmsSender / InboxSender
+  └── 记录：notify_record（含成功/失败原因、外部 messageId）</code></pre>
+<p>失败重试：3 次指数退避；仍失败则降级为站内信，并在管理端&quot;触达失败&quot;列表中可见、可手工重发。</p>
+<h3 id="4-9-统计与报表">4.9 统计与报表</h3>
+<p><strong>双轨</strong>：</p>
+<ol><li><strong>实时监控</strong>（任务进行中看板）：读 <code>task_assignment</code> 聚合，配合 Redis 缓存 60s，延迟 ≤ 1 分钟。</li><li><strong>精确报表</strong>（T+1）：XXL-Job 每日从 <code>study_progress</code>、<code>exam_attempt</code> 汇总到 <code>fact_study_daily</code>、<code>agg_task_stat</code>，报表查预聚合表。</li></ol>
+<p><strong>大导出</strong>：超过 5 万行走异步任务，生成 Excel 存对象存储，前端轮询任务状态后给下载链接（签名 URL，1 小时有效）。</p>
+<h3 id="4-10-多租户与数据隔离">4.10 多租户与数据隔离</h3>
+<ul><li>共享库共享表，<code>tenant_id</code> 字段隔离（一期租户数少，独立库成本不划算）。</li><li>MyBatis 拦截器自动注入 <code>tenant_id</code> 条件，防止漏写。</li><li>跨租户数据（平台超管视角）通过 <code>scope=ALL</code> 显式放行。</li><li>未来若某租户要求物理隔离，<code>tenant_id</code> 已就位，可平滑迁移到独立库。</li></ul>
+<h3 id="4-11-可靠投递-outbox-幂等消费">4.11 可靠投递：Outbox + 幂等消费</h3>
+<blockquote>本节对应 <span class="nw">ADR-09</span>。前面各节的&quot;投递 MQ&quot;统一走这里，不再直接发消息。</blockquote>
+<h4 id="4-11-1-为什么不能直接投-mq">4.11.1 为什么不能直接投 MQ</h4>
+<pre class="code"><code class="lang-java">// 错误写法：事务提交与投递之间存在窗口
+@Transactional
+public void completeTask(Long assignmentId) {
+    assignmentMapper.updateState(assignmentId, COMPLETED);
+    rocketMQ.send(&quot;task.completed&quot;, assignmentId);   // 若这里抛异常或进程崩溃
+}                                                    // 事务回滚 → 状态没改
+// 反之若事务先提交、发送前崩溃 → 状态改了，事件永久丢失 → 通知没发、统计少一条</code></pre>
+<p>丢事件不会报错，只会表现为&quot;这个人的完成率对不上&quot;。8000 账号规模下这类静默丢失很难靠人工发现。</p>
+<h4 id="4-11-2-写入与投递">4.11.2 写入与投递</h4>
+<pre class="code"><code class="lang-java">@Transactional
+public void completeTask(Long assignmentId) {
+    assignmentMapper.updateState(assignmentId, COMPLETED);       // 业务事实
+    outboxMapper.insert(OutboxEvent.of(                          // 同一事务
+        &quot;task.completed&quot;,
+        &quot;assignment:&quot; + assignmentId,
+        payload));
+}   // 一起提交，要么都成功，要么都失败
+
+// 独立 relay（XXL-Job，每秒扫描）
+@Scheduled(fixedDelay = 1000)
+public void relay() {
+    List&lt;OutboxEvent&gt; batch = outboxMapper.lockUnpublished(500);  // SELECT ... FOR UPDATE SKIP LOCKED
+    for (OutboxEvent e : batch) {
+        try {
+            mq.send(e.getTopic(), e.getEventId(), e.getPayload());
+            outboxMapper.markPublished(e.getId());
+        } catch (Exception ex) {
+            outboxMapper.incrRetry(e.getId());                    // 超过 3 次进死信表并告警
+        }
+    }
+}</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>要点</th><th>做法</th></tr></thead>
+<tbody>
+<tr><td>事务边界</td><td>outbox 写入与业务事实<strong>同一事务</strong>，不允许异步写</td></tr>
+<tr><td>并发 relay</td><td>多实例用 <code>FOR UPDATE SKIP LOCKED</code>，不会重复抢同一条</td></tr>
+<tr><td>投递语义</td><td>至少一次。允许重复，<strong>不允许丢</strong></td></tr>
+<tr><td>重试</td><td>最多 3 次，之后进死信表 <code>outbox_dead_letter</code>，告警 P1</td></tr>
+<tr><td>保留</td><td>已发布记录保留 7 天供对账，之后清理</td></tr>
+<tr><td>监控</td><td><code>outbox</code> 未发布数量 &gt; 1 分钟即告警（见 11.9）</td></tr>
+</tbody></table></div>
+<h4 id="4-11-3-消费端幂等">4.11.3 消费端幂等</h4>
+<pre class="code"><code class="lang-java">@RocketMQMessageListener(topic = &quot;task.completed&quot;, consumerGroup = &quot;notify-consumer&quot;)
+public class TaskCompletedConsumer implements RocketMQListener&lt;MessageExt&gt; {
+
+    public void onMessage(MessageExt msg) {
+        String eventId = msg.getUserProperty(&quot;eventId&quot;);
+        // (consumerName, eventId) 唯一索引；重复投递时 insert 失败 → 直接 ack
+        if (!consumerOffsetMapper.tryAcquire(&quot;notify-consumer&quot;, eventId)) {
+            log.info(&quot;duplicate event ignored eventId={}&quot;, eventId);
+            return;
+        }
+        doHandle(msg);
+    }
+}</code></pre>
+<p><strong>规则</strong>：</p>
+<ul><li>每个消费者独立记录 <code>(consumer_name, event_id)</code>，同一事件被多个消费者各消费一次是正常的。</li><li>消费失败按 3 次 + 指数退避，之后进 DLQ。<strong>DLQ 重放必须按租户/事件类型筛选、限速、并经过审批</strong>，禁止一键清空。</li><li>事件 schema 只允许<strong>向后兼容增加可选字段</strong>；删字段或改语义必须升 <code>schemaVersion</code> 并保留旧消费者一个发布窗口。</li></ul>
+<h4 id="4-11-4-走-outbox-的事件范围">4.11.4 走 outbox 的事件范围</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>事件</th><th>是否走 outbox</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td><code>task.published</code> / <code>task.assigned</code></td><td>是</td><td>影响下发与通知，丢了要人工补</td></tr>
+<tr><td><code>task.completed</code> / <code>learning.completed</code></td><td>是</td><td>影响完成率与证书</td></tr>
+<tr><td><code>exam.submitted</code> / <code>exam.scored</code></td><td>是</td><td>影响成绩，最不可丢</td></tr>
+<tr><td><code>notify.sent</code></td><td>是</td><td>影响触达率统计</td></tr>
+<tr><td><code>export.requested</code> / <code>export.completed</code></td><td>是</td><td>影响用户能否拿到文件</td></tr>
+<tr><td>埋点 <code>track_event</code></td><td>否</td><td>允许采样与丢失，走批量异步通道即可</td></tr>
+<tr><td>前端错误上报</td><td>否</td><td>同上，丢了不影响业务事实</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="5-数据模型">5. 数据模型</h2>
+<h3 id="5-1-核心表清单">5.1 核心表清单</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>域</th><th>表</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>组织</td><td><code>tenant</code></td><td>租户</td></tr>
+<tr><td></td><td><code>org_dept</code></td><td>部门/组织节点（path 物化路径）</td></tr>
+<tr><td></td><td><code>org_user</code></td><td>用户（含 type、status、source）</td></tr>
+<tr><td></td><td><code>user_tag</code> / <code>user_tag_rel</code></td><td>标签</td></tr>
+<tr><td></td><td><code>user_group</code> / <code>user_group_rel</code></td><td>用户组</td></tr>
+<tr><td>身份</td><td><code>account</code></td><td>账号</td></tr>
+<tr><td></td><td><code>auth_identity</code></td><td>身份绑定（钉钉/手机号/微信）</td></tr>
+<tr><td>内容</td><td><code>res_asset</code> / <code>res_asset_version</code></td><td>资源与版本</td></tr>
+<tr><td></td><td><code>course</code> / <code>course_version</code> / <code>course_chapter</code> / <code>course_item</code></td><td>课程</td></tr>
+<tr><td></td><td><code>question_bank</code> / <code>question</code> / <code>question_version</code> / <code>question_option</code></td><td>题库</td></tr>
+<tr><td></td><td><code>paper</code> / <code>paper_version</code> / <code>paper_question</code> / <code>paper_rule</code></td><td>试卷</td></tr>
+<tr><td>任务</td><td><code>task</code> / <code>task_target</code></td><td>任务定义与下发对象</td></tr>
+<tr><td></td><td><code>task_assignment</code></td><td>任务实例</td></tr>
+<tr><td></td><td><code>assignment_snapshot</code></td><td>首次触达快照</td></tr>
+<tr><td></td><td><code>study_progress</code> / <code>study_session</code></td><td>学习进度与会话</td></tr>
+<tr><td>考试</td><td><code>exam_attempt</code> / <code>exam_answer</code> / <code>exam_review</code></td><td>考试、答案、阅卷</td></tr>
+<tr><td></td><td><code>certificate</code></td><td>证书（二期）</td></tr>
+<tr><td>通知</td><td><code>notify_template</code> / <code>notify_record</code></td><td>模板与触达记录</td></tr>
+<tr><td>统计</td><td><code>fact_study_daily</code> / <code>fact_exam</code> / <code>agg_task_stat</code></td><td>事实表与聚合</td></tr>
+<tr><td>系统</td><td><code>sys_role</code> / <code>sys_permission</code> / <code>sys_role_permission</code> / <code>sys_user_role</code> / <code>sys_dict</code> / <code>sys_audit_log</code></td><td>权限与配置</td></tr>
+<tr><td>可靠性</td><td><code>outbox_event</code> / <code>outbox_dead_letter</code></td><td>事务内事件外发（<span class="nw">ADR-09</span>）与死信</td></tr>
+<tr><td></td><td><code>consumer_offset</code></td><td>消费端幂等去重 <code>(consumer_name, event_id)</code></td></tr>
+<tr><td>观测</td><td><code>sys_error_log</code></td><td>异常日志明细（后端 + 前端），支持指纹聚合与导出</td></tr>
+<tr><td></td><td><code>track_event</code> / <code>agg_event_daily</code></td><td>业务埋点明细（按月分区）与日聚合</td></tr>
+<tr><td></td><td><code>sys_export_task</code></td><td>通用异步导出任务（异常日志 / 任务明细 / 报表共用）</td></tr>
+</tbody></table></div>
+<h3 id="5-2-关键表-ddl-节选">5.2 关键表 DDL（节选）</h3>
+<pre class="code"><code class="lang-sql">-- 账号
+CREATE TABLE account (
+  id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+  tenant_id     BIGINT       NOT NULL,
+  user_no       VARCHAR(64)  NOT NULL COMMENT &#x27;工号/外部编号&#x27;,
+  name          VARCHAR(64)  NOT NULL,
+  type          VARCHAR(16)  NOT NULL COMMENT &#x27;INTERNAL/EXTERNAL&#x27;,
+  status        VARCHAR(16)  NOT NULL DEFAULT &#x27;ACTIVE&#x27; COMMENT &#x27;ACTIVE/DISABLED&#x27;,
+  dept_id       BIGINT       NULL,
+  mobile_masked VARCHAR(32)  NULL COMMENT &#x27;脱敏展示用&#x27;,
+  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_tenant_user (tenant_id, user_no),
+  KEY idx_dept (tenant_id, dept_id)
+) COMMENT=&#x27;账号&#x27;;
+
+-- 身份绑定（手机号唯一性的落点）
+CREATE TABLE auth_identity (
+  id           BIGINT PRIMARY KEY AUTO_INCREMENT,
+  tenant_id    BIGINT       NOT NULL,
+  account_id   BIGINT       NOT NULL,
+  type         VARCHAR(16)  NOT NULL COMMENT &#x27;DINGTALK/MOBILE/WECHAT&#x27;,
+  identifier   VARCHAR(128) NOT NULL COMMENT &#x27;ding userId / phone / openId&#x27;,
+  extra        JSON         NULL,
+  verified     TINYINT      NOT NULL DEFAULT 1,
+  created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_identity (tenant_id, type, identifier),
+  KEY idx_account (account_id)
+) COMMENT=&#x27;身份绑定&#x27;;
+
+-- 任务实例
+CREATE TABLE task_assignment (
+  id           BIGINT PRIMARY KEY AUTO_INCREMENT,
+  tenant_id    BIGINT      NOT NULL,
+  task_id      BIGINT      NOT NULL,
+  account_id   BIGINT      NOT NULL,
+  state        VARCHAR(16) NOT NULL DEFAULT &#x27;NOT_STARTED&#x27;
+               COMMENT &#x27;NOT_STARTED/IN_PROGRESS/COMPLETED/OVERDUE/REMOVED&#x27;,
+  progress_pct DECIMAL(5,2) NOT NULL DEFAULT 0,
+  study_sec    INT         NOT NULL DEFAULT 0,
+  exam_best_score DECIMAL(5,2) NULL,
+  exam_passed  TINYINT     NOT NULL DEFAULT 0,
+  started_at   DATETIME    NULL,
+  completed_at DATETIME    NULL,
+  deadline_at  DATETIME    NOT NULL,
+  created_at   DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_task_account (task_id, account_id),
+  KEY idx_state (tenant_id, task_id, state),
+  KEY idx_account (account_id, state)
+) COMMENT=&#x27;任务实例&#x27;;
+
+-- 快照（唯一索引保证只生成一次）
+CREATE TABLE assignment_snapshot (
+  id                BIGINT PRIMARY KEY AUTO_INCREMENT,
+  assignment_id     BIGINT NOT NULL,
+  course_version_id BIGINT NULL,
+  paper_version_id  BIGINT NULL,
+  rule_json         JSON   NOT NULL COMMENT &#x27;完成规则快照&#x27;,
+  created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_assignment (assignment_id)
+) COMMENT=&#x27;任务实例首次触达快照&#x27;;
+
+-- 学习进度
+CREATE TABLE study_progress (
+  id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+  assignment_id BIGINT      NOT NULL,
+  item_id       BIGINT      NOT NULL COMMENT &#x27;course_item.id&#x27;,
+  position_sec  INT         NOT NULL DEFAULT 0 COMMENT &#x27;视频断点位置&#x27;,
+  played_sec    INT         NOT NULL DEFAULT 0 COMMENT &#x27;有效学习秒数&#x27;,
+  completed     TINYINT     NOT NULL DEFAULT 0,
+  last_at       DATETIME    NULL,
+  UNIQUE KEY uk_assignment_item (assignment_id, item_id)
+) COMMENT=&#x27;学习进度&#x27;;
+
+-- 考试记录
+CREATE TABLE exam_attempt (
+  id                 BIGINT PRIMARY KEY AUTO_INCREMENT,
+  tenant_id          BIGINT      NOT NULL,
+  assignment_id      BIGINT      NOT NULL,
+  paper_version_id   BIGINT      NOT NULL,
+  attempt_no         INT         NOT NULL,
+  question_snapshot  JSON        NOT NULL COMMENT &#x27;抽题结果固化，断点续考依赖&#x27;,
+  status             VARCHAR(24) NOT NULL DEFAULT &#x27;IN_PROGRESS&#x27;
+                     COMMENT &#x27;IN_PROGRESS/SUBMITTED/GRADING/PENDING_REVIEW/GRADED/ABNORMAL&#x27;,
+  score              DECIMAL(5,2) NULL,
+  passed             TINYINT     NULL,
+  started_at         DATETIME    NOT NULL,
+  deadline_at        DATETIME    NOT NULL,
+  submitted_at       DATETIME    NULL,
+  switch_count       INT         NOT NULL DEFAULT 0,
+  client_ip          VARCHAR(64) NULL,
+  user_agent         VARCHAR(512) NULL,
+  UNIQUE KEY uk_assignment_no (assignment_id, attempt_no),
+  KEY idx_status_deadline (status, deadline_at)
+) COMMENT=&#x27;考试记录&#x27;;
+
+-- 事务内事件外发（ADR-09）
+CREATE TABLE outbox_event (
+  id           BIGINT PRIMARY KEY AUTO_INCREMENT,
+  event_id     CHAR(26)     NOT NULL COMMENT &#x27;ULID，全局唯一&#x27;,
+  event_name   VARCHAR(64)  NOT NULL COMMENT &#x27;domain.object.action&#x27;,
+  aggregate_id VARCHAR(64)  NOT NULL COMMENT &#x27;如 assignment:10086&#x27;,
+  tenant_id    BIGINT       NOT NULL,
+  topic        VARCHAR(64)  NOT NULL,
+  payload      JSON         NOT NULL,
+  schema_version INT        NOT NULL DEFAULT 1,
+  retry_count  INT          NOT NULL DEFAULT 0,
+  published_at DATETIME(3)  NULL,
+  created_at   DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uk_event_id (event_id),
+  KEY idx_unpublished (published_at, id),
+  KEY idx_aggregate (aggregate_id)
+) COMMENT=&#x27;事务内事件外发表&#x27;;
+
+-- 消费端幂等
+CREATE TABLE consumer_offset (
+  id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+  consumer_name VARCHAR(64) NOT NULL,
+  event_id      CHAR(26)    NOT NULL,
+  consumed_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uk_consumer_event (consumer_name, event_id),
+  KEY idx_time (consumed_at)
+) COMMENT=&#x27;消费去重（保留 7 天，定时清理）&#x27;;</code></pre>
+<h3 id="5-3-索引与容量估算">5.3 索引与容量估算</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>表</th><th>预估行数（3 年）</th><th>策略</th></tr></thead>
+<tbody>
+<tr><td><code>account</code></td><td>1 万</td><td>—</td></tr>
+<tr><td><code>task_assignment</code></td><td>500 万（任务数 × 人数）</td><td>按 <code>tenant_id, task_id</code> 分区可选；冷数据归档到历史表</td></tr>
+<tr><td><code>study_progress</code></td><td>3000 万</td><td>核心大表，<code>(assignment_id, item_id)</code> 唯一索引；历史任务进度归档</td></tr>
+<tr><td><code>exam_attempt</code></td><td>200 万</td><td><code>question_snapshot</code> JSON 较大，冷数据归档</td></tr>
+<tr><td><code>exam_answer</code></td><td>2000 万</td><td>按 <code>attempt_id</code> 查询，考虑按年归档</td></tr>
+<tr><td><code>notify_record</code></td><td>500 万</td><td>保留 6 个月，定期清理</td></tr>
+<tr><td><code>sys_error_log</code></td><td>2000 万</td><td>明细 90 天，按天归档；指纹聚合视图走 <code>idx_fp</code></td></tr>
+<tr><td><code>track_event</code></td><td>3 亿</td><td><strong>按月 RANGE 分区</strong>，过期直接 <code>DROP PARTITION</code>；明细 180 天</td></tr>
+<tr><td><code>sys_export_task</code></td><td>1 万</td><td>任务记录 90 天，文件 7 天过期删除</td></tr>
+</tbody></table></div>
+<blockquote>归档策略：任务结束 12 个月后，<code>study_progress</code>、<code>exam_answer</code> 迁移至 <code>*_history</code> 表，主表只留汇总字段。</blockquote>
+<hr class="rule">
+<h2 id="6-接口设计">6. 接口设计</h2>
+<h3 id="6-1-规范">6.1 规范</h3>
+<ul><li>风格：RESTful，<code>/api/v1/{module}/{resource}</code>。</li><li>统一响应（v1.2 合并两版字段）：</li></ul>
+<pre class="code"><code class="lang-json">{
+  &quot;code&quot;: 0,
+  &quot;errorKey&quot;: null,
+  &quot;message&quot;: &quot;ok&quot;,
+  &quot;data&quot;: {},
+  &quot;requestId&quot;: &quot;req_01J8ZK3M2Q&quot;,
+  &quot;traceId&quot;: &quot;4bf92f3577b34da6a3ce929d0e0e4736&quot;,
+  &quot;retryable&quot;: false,
+  &quot;details&quot;: null
+}</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>字段</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td><code>code</code></td><td>数字错误码，前端已有映射，保持稳定</td></tr>
+<tr><td><code>errorKey</code></td><td>字符串枚举（如 <code>EXAM_SUBMIT_DUPLICATE</code>），可读且跨语言稳定</td></tr>
+<tr><td><code>requestId</code></td><td>一次请求的用户支持标识，客服复制这个就能查</td></tr>
+<tr><td><code>traceId</code></td><td>W3C traceparent 的 trace-id，跨服务/网关/前端串联</td></tr>
+<tr><td><code>retryable</code></td><td>前端是否可安全重试；<code>false</code> 时禁止自动重试</td></tr>
+<tr><td><code>details</code></td><td>字段级校验错误、冲突资源等结构化信息</td></tr>
+</tbody></table></div>
+<ul><li><strong>分页并存</strong>：管理端表格用 <code>pageNum/pageSize</code>（需 <code>total</code> 支持跳页）；大数据遍历、导出、增量同步用 <code>cursor</code>。</li><li>鉴权：<code>Authorization: Bearer &lt;jwt&gt;</code>；管理端接口额外校验权限点（<code>@RequirePerm(&quot;task:create&quot;)</code>）。</li><li>幂等：写接口支持 <code>Idempotency-Key</code> 头（下发、交卷、发短信、导出必须支持），服务端保存结果 24 小时。</li><li>时间：ISO 8601 带时区（日志用 UTC）；金额/分数用 <code>DECIMAL</code> 字符串避免精度问题。</li><li><strong>兼容性</strong>：新字段先发布兼容 reader 再发布 writer；删除字段至少经过一个完整发布窗口；OpenAPI 与事件 schema 入版本库并在 CI 做向后兼容检查。</li></ul>
+<h3 id="6-2-核心接口清单">6.2 核心接口清单</h3>
+<p><strong>认证</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>POST</td><td><code>/api/v1/auth/dingtalk/login</code></td><td>钉钉免登</td></tr>
+<tr><td>POST</td><td><code>/api/v1/auth/sms/send</code></td><td>发送验证码</td></tr>
+<tr><td>POST</td><td><code>/api/v1/auth/mobile/login</code></td><td>手机号验证码登录</td></tr>
+<tr><td>POST</td><td><code>/api/v1/auth/refresh</code></td><td>刷新 token</td></tr>
+<tr><td>POST</td><td><code>/api/v1/auth/logout</code></td><td>登出（吊销 refresh）</td></tr>
+<tr><td>GET</td><td><code>/api/v1/auth/me</code></td><td>当前用户信息与权限</td></tr>
+</tbody></table></div>
+<p><strong>资源与课程</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>POST</td><td><code>/api/v1/assets/upload/init</code></td><td>初始化分片上传</td></tr>
+<tr><td>POST</td><td><code>/api/v1/assets/upload/complete</code></td><td>完成上传，触发转码</td></tr>
+<tr><td>GET</td><td><code>/api/v1/assets</code></td><td>资源列表</td></tr>
+<tr><td>GET</td><td><code>/api/v1/assets/{id}/play-token</code></td><td>获取签名播放地址</td></tr>
+<tr><td>POST</td><td><code>/api/v1/courses</code></td><td>创建课程</td></tr>
+<tr><td>PUT</td><td><code>/api/v1/courses/{id}</code></td><td>编辑（自动生成草稿版本）</td></tr>
+<tr><td>POST</td><td><code>/api/v1/courses/{id}/publish</code></td><td>发布版本</td></tr>
+<tr><td>GET</td><td><code>/api/v1/courses/{id}/versions</code></td><td>版本列表</td></tr>
+</tbody></table></div>
+<p><strong>题库与试卷</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>POST</td><td><code>/api/v1/questions</code></td><td>新增题目</td></tr>
+<tr><td>POST</td><td><code>/api/v1/questions/import</code></td><td>Excel 批量导入</td></tr>
+<tr><td>GET</td><td><code>/api/v1/questions/export</code></td><td>导出</td></tr>
+<tr><td>POST</td><td><code>/api/v1/papers</code></td><td>创建试卷</td></tr>
+<tr><td>POST</td><td><code>/api/v1/papers/{id}/publish</code></td><td>发布试卷版本</td></tr>
+<tr><td>POST</td><td><code>/api/v1/papers/{id}/preview</code></td><td>预览（含随机组卷试抽）</td></tr>
+</tbody></table></div>
+<p><strong>任务</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>POST</td><td><code>/api/v1/tasks</code></td><td>创建任务</td></tr>
+<tr><td>POST</td><td><code>/api/v1/tasks/{id}/publish</code></td><td>下发（异步，返回 jobId）</td></tr>
+<tr><td>GET</td><td><code>/api/v1/tasks/{id}/stat</code></td><td>任务统计</td></tr>
+<tr><td>GET</td><td><code>/api/v1/tasks/{id}/assignments</code></td><td>实例明细（分页/筛选）</td></tr>
+<tr><td>POST</td><td><code>/api/v1/tasks/{id}/assignments</code></td><td>追加下发</td></tr>
+<tr><td>POST</td><td><code>/api/v1/tasks/{id}/urge</code></td><td>催学</td></tr>
+<tr><td>PATCH</td><td><code>/api/v1/tasks/{id}/deadline</code></td><td>延期</td></tr>
+<tr><td>GET</td><td><code>/api/v1/tasks/{id}/export</code></td><td>导出明细</td></tr>
+</tbody></table></div>
+<p><strong>学员端</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>GET</td><td><code>/api/v1/my/tasks</code></td><td>我的任务（分状态）</td></tr>
+<tr><td>POST</td><td><code>/api/v1/my/tasks/{assignmentId}/enter</code></td><td>进入任务（生成快照，幂等）</td></tr>
+<tr><td>GET</td><td><code>/api/v1/my/tasks/{assignmentId}/outline</code></td><td>任务大纲（基于快照版本）</td></tr>
+<tr><td>POST</td><td><code>/api/v1/study/heartbeat</code></td><td>学习心跳</td></tr>
+<tr><td>POST</td><td><code>/api/v1/exam/attempts</code></td><td>开考</td></tr>
+<tr><td>GET</td><td><code>/api/v1/exam/attempts/{id}</code></td><td>获取试卷与剩余时间（续考）</td></tr>
+<tr><td>POST</td><td><code>/api/v1/exam/attempts/{id}/answers</code></td><td>暂存答案</td></tr>
+<tr><td>POST</td><td><code>/api/v1/exam/attempts/{id}/submit</code></td><td>交卷</td></tr>
+<tr><td>GET</td><td><code>/api/v1/exam/attempts/{id}/result</code></td><td>查询判分结果</td></tr>
+</tbody></table></div>
+<h3 id="6-3-关键接口示例">6.3 关键接口示例</h3>
+<p><strong>进入任务（首次触达快照）</strong></p>
+<pre class="code"><code class="lang-http">POST /api/v1/my/tasks/10086/enter
+Authorization: Bearer xxx
+Idempotency-Key: 7f3a...
+
+200 OK
+{
+  &quot;code&quot;: 0,
+  &quot;data&quot;: {
+    &quot;assignmentId&quot;: 10086,
+    &quot;state&quot;: &quot;IN_PROGRESS&quot;,
+    &quot;snapshot&quot;: {
+      &quot;courseVersionId&quot;: 3021,
+      &quot;paperVersionId&quot;: 4102,
+      &quot;courseTitle&quot;: &quot;洗地机上门服务标准作业&quot;,
+      &quot;itemCount&quot;: 12,
+      &quot;examRequired&quot;: true
+    },
+    &quot;progressPct&quot;: 0,
+    &quot;deadlineAt&quot;: &quot;2026-12-31T23:59:59+08:00&quot;
+  },
+  &quot;traceId&quot;: &quot;a1b2c3&quot;
+}</code></pre>
+<p><strong>交卷</strong></p>
+<pre class="code"><code class="lang-http">POST /api/v1/exam/attempts/55021/submit
+{ &quot;switchCount&quot;: 2, &quot;clientSeq&quot;: 17 }
+
+200 OK
+{ &quot;code&quot;: 0, &quot;data&quot;: { &quot;status&quot;: &quot;GRADING&quot;, &quot;attemptId&quot;: 55021 } }</code></pre>
+<p><strong>查询结果</strong></p>
+<pre class="code"><code class="lang-json">{
+  &quot;code&quot;: 0,
+  &quot;data&quot;: {
+    &quot;status&quot;: &quot;GRADED&quot;,
+    &quot;score&quot;: 86.0,
+    &quot;passed&quot;: true,
+    &quot;passLine&quot;: 60,
+    &quot;detail&quot;: [
+      { &quot;questionId&quot;: 9001, &quot;type&quot;: &quot;SINGLE&quot;, &quot;score&quot;: 5, &quot;correct&quot;: true },
+      { &quot;questionId&quot;: 9007, &quot;type&quot;: &quot;ESSAY&quot;, &quot;score&quot;: 12, &quot;fullScore&quot;: 15, &quot;correct&quot;: null }
+    ]
+  }
+}</code></pre>
+<h3 id="6-4-错误码规范">6.4 错误码规范</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>区间</th><th>含义</th><th>示例</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>成功</td><td>—</td></tr>
+<tr><td>1xxxx</td><td>认证与权限</td><td><code>10001</code> 未登录、<code>10002</code> token 过期、<code>10003</code> 无权限、<code>10010</code> 账号未开通</td></tr>
+<tr><td>2xxxx</td><td>参数校验</td><td><code>20001</code> 参数错误</td></tr>
+<tr><td>3xxxx</td><td>业务规则</td><td><code>30001</code> 任务未开始、<code>30002</code> 任务已逾期、<code>30003</code> 考试次数用尽、<code>30004</code> 内容已下架</td></tr>
+<tr><td>4xxxx</td><td>资源与状态</td><td><code>40001</code> 资源被引用不可删除、<code>40002</code> 版本已冻结</td></tr>
+<tr><td>5xxxx</td><td>系统异常</td><td><code>50001</code> 系统繁忙</td></tr>
+</tbody></table></div>
+<p><strong>按 HTTP 语义分处置策略</strong>（v1.2 新增，前端据此决定是否重试）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>HTTP</th><th>场景</th><th>前端处置</th><th><code>retryable</code></th></tr></thead>
+<tbody>
+<tr><td>400</td><td>参数/校验错误</td><td>标红具体字段，不重试</td><td>false</td></tr>
+<tr><td>401</td><td>未登录 / token 过期</td><td>刷新 token 后重放一次，失败则跳登录</td><td>true（仅刷新后一次）</td></tr>
+<tr><td>403</td><td>无权限 / 越权</td><td>提示无权限，不重试，上报 <code>access.denied</code></td><td>false</td></tr>
+<tr><td>404</td><td>资源不存在或已下架</td><td>提示并返回列表，不重试</td><td>false</td></tr>
+<tr><td>409</td><td>状态冲突（任务已结束、版本已绑定、重复交卷）</td><td><strong>刷新资源后重新决策</strong>，禁止原样重试</td><td>false</td></tr>
+<tr><td>429</td><td>限流</td><td>按 <code>Retry-After</code> 带抖动退避，最多 2 次</td><td>true</td></tr>
+<tr><td>500</td><td>服务异常</td><td>展示&quot;系统繁忙 + requestId&quot;，不自动重试</td><td>false</td></tr>
+<tr><td>503</td><td>依赖不可用（钉钉/短信/对象存储）</td><td>进入降级提示，不把下游原文透给用户</td><td>true（幂等请求）</td></tr>
+</tbody></table></div>
+<p><strong>错误响应不得包含</strong>：堆栈、SQL、内部服务名、第三方原始响应、完整签名 URL。用户可见 message 只给结论与 <code>requestId</code>。</p>
+<hr class="rule">
+<h2 id="7-前端方案">7. 前端方案</h2>
+<h3 id="7-1-工程结构">7.1 工程结构</h3>
+<pre class="code"><code>frontend/  (Node 20 + pnpm workspace)
+├── packages/
+│   ├── core/               # 共享：API 客户端、类型定义、鉴权、工具
+│   ├── ui/                 # 共享基础组件（按端适配）
+│   ├── player/             # 视频播放器（HLS + 进度上报 + 防拖拽）
+│   └── exam-renderer/      # 题型渲染器（6 类题型统一契约）
+├── apps/
+│   ├── admin/              # 管理端 Vue3 + Element Plus
+│   └── h5/                 # 学员端 Vue3 + Vant
+└── scripts/</code></pre>
+<p><strong>为什么拆包</strong>：管理端首屏体积与 H5 差异巨大（Element Plus vs Vant），共享 <code>core</code>（无 UI 依赖）即可，避免 UI 库互相污染。</p>
+<h3 id="7-2-管理端">7.2 管理端</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>模块</th><th>关键设计</th></tr></thead>
+<tbody>
+<tr><td>任务编排器</td><td>三步向导：选内容 → 配规则 → 选对象；实时显示覆盖人数与去重结果</td></tr>
+<tr><td>课程编辑器</td><td>左侧章节树（拖拽排序）+ 右侧内容项编辑；草稿/发布双态，未发布变更标黄</td></tr>
+<tr><td>题库</td><td>表格 + 抽屉编辑；批量导入向导（上传 → 校验预览 → 确认导入 → 错误行下载）</td></tr>
+<tr><td>组卷</td><td>固定组卷（题篮）+ 随机组卷（规则行：知识点 × 难度 × 数量 × 每题分值），实时显示总分校验</td></tr>
+<tr><td>任务监控</td><td>漏斗图（应学/开始/完成）+ 人员明细表 + 一键催学；数据 60s 自动刷新</td></tr>
+<tr><td>报表</td><td>筛选器 + 图表 + 明细表 + 异步导出（进度条 + 完成后下载）</td></tr>
+</tbody></table></div>
+<h3 id="7-3-学员端-h5">7.3 学员端 H5</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>场景</th><th>关键设计</th></tr></thead>
+<tbody>
+<tr><td>登录</td><td>手机号 → 验证码 → 自动登录；首次登录补全姓名</td></tr>
+<tr><td>我的任务</td><td>卡片列表，按&quot;进行中 / 未开始 / 已完成 / 已逾期&quot;分组；卡片显示截止时间与进度环</td></tr>
+<tr><td>学习页</td><td>顶部播放器（吸顶）+ 下方章节列表；进度条禁止拖动（可配）；退出记录位置</td></tr>
+<tr><td>考试页</td><td>全屏沉浸式，顶部倒计时，底部题号导航；切屏弹窗警告（第 3 次起）；交卷二次确认</td></tr>
+<tr><td>弱网</td><td>心跳失败进入本地队列，恢复后批量补传；视频降码率重试</td></tr>
+</tbody></table></div>
+<h3 id="7-4-播放器设计要点">7.4 播放器设计要点</h3>
+<pre class="code"><code>Player
+ ├── HLS 自适应码率（hls.js，Safari 用原生）
+ ├── 心跳器：15s 定时 + pause/seek/ended 立即上报
+ ├── 防拖拽：seek 前校验 allowedSeekRange
+ ├── 断点：进入时请求 position 并 seekTo
+ ├── 可见性：visibilitychange 时暂停 + 上报 PAUSE
+ └── 降级：HLS 不支持时回退 mp4（仅内部低敏内容）</code></pre>
+<hr class="rule">
+<h3 id="7-5-前端异常与降级">7.5 前端异常与降级</h3>
+<blockquote>对应《方案对比与合并决策》2.10。前端不是&quot;报个错弹个窗&quot;，而是要在后端异常时保住用户的已有输入。</blockquote>
+<div class="table-wrap"><table>
+<thead><tr><th>场景</th><th>前端行为</th><th>数据原则</th></tr></thead>
+<tbody>
+<tr><td>首屏加载失败</td><td>展示可重试页，保留 <code>requestId</code> 与当前路由</td><td>静态资源带版本号，禁止加载半套资源</td></tr>
+<tr><td>查询失败</td><td>局部错误态，<strong>不清空用户已有数据</strong></td><td>读接口最多重试 2 次，指数退避 + 随机抖动</td></tr>
+<tr><td>学习进度保存失败</td><td>本地暂存最近一次进度，提示&quot;待同步&quot;</td><td>恢复后按 <code>updatedAt + revision</code> 合并，<strong>服务端版本优先，不静默覆盖高版本</strong></td></tr>
+<tr><td>考试提交失败</td><td>禁止自动重交；按 <code>Idempotency-Key</code> 查状态；未知时显示&quot;正在确认&quot;并后台轮询</td><td><strong>不新建 attempt</strong>，不让用户重复交卷</td></tr>
+<tr><td>管理端发布/撤回/导出失败</td><td>保留表单与筛选条件，明确提示未成功</td><td>不自动重复执行高风险命令</td></tr>
+<tr><td>页面组件崩溃</td><td><code>ErrorBoundary</code> 隔离单个页面/组件</td><td>避免整个后台白屏；上报组件栈</td></tr>
+<tr><td>版本不兼容</td><td>提示刷新或升级，返回 <code>CLIENT_UPGRADE_REQUIRED</code></td><td>旧接口至少保留一个发布窗口</td></tr>
+</tbody></table></div>
+<p><strong>错误上报策略</strong>：错误全量上报（不采样），性能 10% 采样；上报失败只丢弃遥测，<strong>不影响业务请求</strong>。</p>
+<h2 id="8-部署架构">8. 部署架构</h2>
+<h3 id="8-1-一期-单环境-双机">8.1 一期（单环境，双机）</h3>
+<pre class="code"><code>                    ┌──────────┐
+   用户 ──HTTPS──&gt;  │  Nginx   │  静态资源 + 反向代理 + TLS
+                    └────┬─────┘
+                         │
+              ┌──────────┴──────────┐
+        ┌─────▼─────┐         ┌─────▼─────┐
+        │ app-01    │         │ app-02    │  Spring Boot（无状态）
+        └─────┬─────┘         └─────┬─────┘
+              └────────┬────────────┘
+        ┌──────────────┼──────────────┬─────────────┐
+   ┌────▼────┐   ┌─────▼────┐   ┌─────▼─────┐  ┌────▼─────┐
+   │ MySQL   │   │  Redis   │   │ RocketMQ  │  │  MinIO   │
+   │ 主 + 从 │   │ 主从/哨兵│   │  2 主 2 从│  │  4 节点  │
+   └─────────┘   └──────────┘   └───────────┘  └──────────┘
+        │
+   ┌────▼─────┐   ┌──────────┐
+   │ Worker   │   │ XXL-Job  │  转码 / 判分 / 导出 / 通知
+   └──────────┘   └──────────┘</code></pre>
+<h3 id="8-2-环境划分">8.2 环境划分</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>环境</th><th>用途</th><th>数据</th></tr></thead>
+<tbody>
+<tr><td>dev</td><td>开发自测</td><td>造数</td></tr>
+<tr><td>test</td><td>功能测试</td><td>造数</td></tr>
+<tr><td>staging</td><td>业务验收 / 压测</td><td>脱敏生产数据子集</td></tr>
+<tr><td>prod</td><td>生产</td><td>—</td></tr>
+</tbody></table></div>
+<h3 id="8-3-发布策略">8.3 发布策略</h3>
+<ul><li>应用无状态，<strong>canary 灰度</strong>：5% → 25% → 100%，每阶段观察 15 分钟核心 SLI（详见 12.3.2）。</li><li>回滚顺序：先回滚应用，再执行向后兼容的 schema 回退；<strong>禁止在紧急回滚中删字段或重放未知事件</strong>。</li><li>数据库变更走 Flyway，只做<strong>向前兼容</strong>变更（加字段/加表）；破坏性变更走 expand/contract 两阶段，禁止与不可逆删除绑在同一次发布。</li><li>静态资源带版本号，新旧 HTML 必须能并存，避免回滚后 JS/CSS 版本错配。</li><li>考试保障窗口（业务方预告的考试时段）冻结发布。</li></ul>
+<hr class="rule">
+<h2 id="9-容量与性能设计">9. 容量与性能设计</h2>
+<h3 id="9-1-容量估算">9.1 容量估算</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>维度</th><th>计算</th><th>结论</th></tr></thead>
+<tbody>
+<tr><td>账号</td><td>4240 已明确 + 信息安全全员 + 代理商 ≈ 8000</td><td>按 8000 规划，1 万上限</td></tr>
+<tr><td>日活</td><td>8000 × 15%</td><td>1200</td></tr>
+<tr><td>峰值在线</td><td>日活 × 70%</td><td>840</td></tr>
+<tr><td>接口 QPS（常规）</td><td>在线 × 0.5</td><td>~420，双实例各 210</td></tr>
+<tr><td>交卷峰值</td><td>3000 人集中 10 分钟交卷</td><td>5 QPS 均值，200 QPS 峰值（按 30 秒抖动）</td></tr>
+<tr><td>视频并发</td><td>在线 × 25%</td><td>210 路</td></tr>
+<tr><td>视频出口带宽</td><td>210 × 1.5Mbps</td><td>~315 Mbps → <strong>必须 CDN</strong></td></tr>
+<tr><td>存储（视频）</td><td>500 门课 × 平均 200MB</td><td>100GB/年，按 3 年 500GB 规划</td></tr>
+<tr><td>存储（文档/切片）</td><td>视频的 3 倍（多码率切片）</td><td>~1.5TB</td></tr>
+</tbody></table></div>
+<h3 id="9-2-性能保障措施">9.2 性能保障措施</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>风险点</th><th>措施</th></tr></thead>
+<tbody>
+<tr><td>交卷突发</td><td>异步判分 + MQ 削峰 + 交卷接口独立线程池（不与查询共享连接池）</td></tr>
+<tr><td>任务下发大对象</td><td>异步分片写 + <code>INSERT IGNORE</code> 批量</td></tr>
+<tr><td>进度心跳写放大</td><td>Redis 聚合 + 分钟级批量落库</td></tr>
+<tr><td>报表慢查询</td><td>预聚合表 + 只读从库 + 导出异步</td></tr>
+<tr><td>视频带宽</td><td>CDN + HLS 多码率 + 首片预加载</td></tr>
+<tr><td>首页慢</td><td>任务列表接口聚合返回（避免 N+1），Redis 缓存 30s</td></tr>
+</tbody></table></div>
+<h3 id="9-3-压测目标">9.3 压测目标</h3>
+<p>分三档，都要过（依据《方案对比与合并决策》C2）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>档位</th><th>场景</th><th>目标</th></tr></thead>
+<tbody>
+<tr><td>常规档</td><td>单业务线考试，300 并发</td><td>交卷 P95 &lt; 1s，错误率 &lt; 0.1%，重复提交不重复计分</td></tr>
+<tr><td>峰值档</td><td>全员信息安全考试（3000 人/2h）</td><td>交卷峰值 200 QPS，P95 &lt; 1.5s，不丢卷（提交成功数 = 落库数）</td></tr>
+<tr><td>极限档</td><td>2 倍峰值（400 QPS）持续 10 分钟</td><td>可降级，<strong>不丢已确认成绩</strong></td></tr>
+</tbody></table></div>
+<p>补充场景：</p>
+<ul><li>常规混合：400 QPS 持续 30 分钟，P95 &lt; 500ms，错误率 &lt; 0.1%。</li><li>心跳：100 QPS 持续 30 分钟，无慢 SQL。</li><li>慢依赖：Redis 不可用、短信接口延迟 5s、对象存储 5xx 时，学习/考试主链路有明确降级结果。</li><li>队列恢复：消费者停止 15 分钟后恢复，队列在目标窗口内排空且无重复通知。</li></ul>
+<hr class="rule">
+<h2 id="10-安全设计">10. 安全设计</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>层面</th><th>措施</th></tr></thead>
+<tbody>
+<tr><td>传输</td><td>全站 HTTPS，HSTS；内部服务间可选 mTLS</td></tr>
+<tr><td>认证</td><td>钉钉免登 + 短信验证码；无密码；验证码原子校验防重放</td></tr>
+<tr><td>授权</td><td>RBAC + 数据范围拦截器；接口级权限点注解</td></tr>
+<tr><td>数据</td><td>手机号脱敏展示；导出二次鉴权 + 审计；日志脱敏</td></tr>
+<tr><td>内容</td><td>上传白名单校验（扩展名 + MIME + 魔数）；播放签名防盗链；HLS <span class="nw">AES-128</span></td></tr>
+<tr><td>防刷</td><td>短信频控（号/IP/设备三维）；登录失败锁定；接口限流（Sentinel）</td></tr>
+<tr><td>审计</td><td>关键操作全量落 <code>sys_audit_log</code>，保留 1 年</td></tr>
+<tr><td>合规</td><td>学习与考试记录保留 ≥ 3 年；个人信息收集最小化</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="11-日志-埋点与异常诊断">11. 日志、埋点与异常诊断</h2>
+<blockquote>本章是上线硬门槛。没有这一章，出问题只能靠用户截图描述——4 类业务方、8000 账号、外部人员占 70%，靠人工问询无法定位。</blockquote>
+<h3 id="11-1-六层日志的边界">11.1 六层日志的边界</h3>
+<p>先分清&quot;日志&quot;到底指什么。六类东西的写入路径、可靠性要求、保留期、导出策略完全不同，混在一起谈会导致&quot;既要能查又要不占存储&quot;的无效需求。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>日志层</th><th>载体</th><th>写入方</th><th>典型内容</th><th>可靠性</th><th>保留</th><th>能否导出</th></tr></thead>
+<tbody>
+<tr><td>访问日志</td><td>Nginx / 网关</td><td>基础设施</td><td>路由、状态码、RT、客户端类型、requestId</td><td>允许采样，<strong>不可作为业务事实</strong></td><td>热 14 天 / 归档 90 天</td><td>运维可导，业务不可</td></tr>
+<tr><td>应用日志</td><td>ELK / Loki</td><td>应用 Logback</td><td>状态迁移、依赖调用、重试、异常堆栈</td><td>INFO/WARN/ERROR 全量，DEBUG 采样</td><td>热 30 天 / 归档 180 天</td><td>运维可导</td></tr>
+<tr><td>审计日志</td><td>MySQL <code>sys_audit_log</code></td><td>应用（切面）</td><td>操作者、动作、资源、前后值摘要、授权结果</td><td><strong>追加写、不可变、不得采样</strong></td><td>2 年</td><td>管理端可查可导（已脱敏）</td></tr>
+<tr><td>业务事件</td><td>MySQL <code>track_event</code> + <code>outbox_event</code></td><td>后端（outbox 事务写入）</td><td>登录、任务、学习、考试、导出等状态变化</td><td>至少一次投递，消费者幂等</td><td>明细 180 天，聚合长期</td><td>管理端可导（仅聚合）</td></tr>
+<tr><td>前端错误与性能</td><td>MySQL <code>sys_error_log</code> + 遥测</td><td>前端 SDK</td><td>JS 异常、资源失败、白屏、首屏、接口耗时</td><td>错误全量，性能采样</td><td>热 30 天 / 归档 90 天</td><td>见 11.6</td></tr>
+<tr><td>队列与集成</td><td>ELK / Loki</td><td>应用 + 消费者</td><td>入队、出队、重试、死信、第三方状态与延迟</td><td>事件 ID、重试次数、终态必须保留</td><td>热 30 天 / 归档 180 天</td><td>运维可导</td></tr>
+</tbody></table></div>
+<p><strong>边界纪律</strong>：</p>
+<ul><li>报表<strong>不得</strong>从访问日志推断考试成绩、任务完成或学习进度——这些只能来自事实表与业务事件。</li><li>审计日志与业务事件是&quot;事实&quot;，访问日志与 DEBUG 日志是&quot;诊断&quot;，两者的可靠性与保留期不可互换。</li><li>业务事件走 outbox（4.11），前端错误与性能事件走批量遥测通道，两者允许的丢失率不同。</li></ul>
+<p><strong>异常日志单独一类</strong>：它同时需要&quot;明细可查&quot;和&quot;业务方可导出给研发&quot;，所以单独落 <code>sys_error_log</code> 表，见 11.3。</p>
+<p><strong>原则</strong>：埋点表不进业务库主表区，用独立库/独立实例，避免大表拖慢考试与学习链路。</p>
+<h3 id="11-2-日志规范">11.2 日志规范</h3>
+<h4 id="11-2-1-统一-json-结构">11.2.1 统一 JSON 结构</h4>
+<p>所有服务输出 JSON Lines，时间统一 UTC ISO 8601，耗时统一毫秒：</p>
+<pre class="code"><code class="lang-json">{
+  &quot;timestamp&quot;: &quot;2026-12-03T07:07:39.412Z&quot;,
+  &quot;level&quot;: &quot;ERROR&quot;,
+  &quot;service&quot;: &quot;learn-platform&quot;,
+  &quot;module&quot;: &quot;exam&quot;,
+  &quot;env&quot;: &quot;prod&quot;,
+  &quot;version&quot;: &quot;2026.12.03-1&quot;,
+  &quot;requestId&quot;: &quot;req_01J8ZK3M2Q&quot;,
+  &quot;traceId&quot;: &quot;4bf92f3577b34da6a3ce929d0e0e4736&quot;,
+  &quot;spanId&quot;: &quot;a1b2c3d4e5f60718&quot;,
+  &quot;tenantId&quot;: 1,
+  &quot;userHash&quot;: &quot;hmac-v1:9f2a...&quot;,
+  &quot;eventName&quot;: &quot;exam.submitted&quot;,
+  &quot;resourceId&quot;: &quot;attempt:55021&quot;,
+  &quot;durationMs&quot;: 312,
+  &quot;result&quot;: &quot;failure&quot;,
+  &quot;errorCode&quot;: &quot;EXAM_ATTEMPT_LIMIT&quot;,
+  &quot;schemaVersion&quot;: 1,
+  &quot;details&quot;: { &quot;assignmentId&quot;: 10086, &quot;attemptNo&quot;: 4 },
+  &quot;err&quot;: {
+    &quot;type&quot;: &quot;BizException&quot;,
+    &quot;message&quot;: &quot;exam attempt limit exceeded&quot;,
+    &quot;stack&quot;: &quot;com.narwal.learn.exam....&quot;
+  }
+}</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>字段</th><th>规则</th></tr></thead>
+<tbody>
+<tr><td><code>requestId</code></td><td>一次请求的用户支持标识，客服凭此检索；与 <code>traceId</code> 并存，前者面向人，后者面向链路</td></tr>
+<tr><td><code>traceId</code> / <code>spanId</code></td><td>按 W3C Trace Context 传递，网关、应用、数据库代理、消息头统一透传</td></tr>
+<tr><td><code>userHash</code></td><td>HMAC-SHA-256(accountId, 服务端密钥) + 密钥版本前缀。<strong>禁止</strong>用可逆加密或直接记手机号/钉钉 userId</td></tr>
+<tr><td><code>eventName</code></td><td>稳定的小写点号命名 <code>domain.object.action</code>（见 11.5.1）</td></tr>
+<tr><td><code>result</code></td><td>枚举：<code>success</code> / <code>failure</code> / <code>rejected</code> / <code>timeout</code> / <code>unknown</code>，业务错误写入 <code>errorCode</code></td></tr>
+<tr><td><code>schemaVersion</code></td><td>结构版本，只允许向后兼容增加可选字段</td></tr>
+<tr><td><code>details</code></td><td>仅结构化诊断字段，<strong>字段级脱敏后</strong>才写入</td></tr>
+<tr><td><code>err.stack</code></td><td>仅进受控运维日志；用户可见 <code>message</code> 不带堆栈、SQL、令牌、第三方原文</td></tr>
+</tbody></table></div>
+<h4 id="11-2-2-链路标识贯穿">11.2.2 链路标识贯穿</h4>
+<pre class="code"><code>前端生成 traceId（页面级），注入 W3C traceparent 请求头
+   ↓
+网关校验/透传 → 应用 MDC → 日志 / MQ 消息头 / 下游 HTTP 头
+   ↓ 响应体统一返回 requestId + traceId
+前端异常上报、用户反馈、客服工单都带这两个标识</code></pre>
+<ul><li>前端未带时由网关生成；<code>traceId</code> 为 32 位 hex，<code>requestId</code> 为 <code>req_</code> + ULID。</li><li><strong>响应体必须回传</strong>（第 6 章统一响应结构已含），这是用户能报出准确问题的唯一前提。</li><li>MQ 消费链路：生产端把 <code>traceparent</code> 与 <code>eventId</code> 写入消息属性，消费端恢复到 MDC，否则异步判分出问题无法追溯。</li><li>日志平台必须支持<strong>字段白名单 + 敏感字段拦截</strong>：命中未脱敏字段时<strong>阻断该条日志发送并触发安全告警</strong>，不能依赖人工搜索后删除。</li></ul>
+<h4 id="11-2-3-分级与采样">11.2.3 分级与采样</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>级别</th><th>使用场景</th><th>生产开关</th></tr></thead>
+<tbody>
+<tr><td>ERROR</td><td>需要人介入：异常、第三方失败、数据不一致</td><td>全量</td></tr>
+<tr><td>WARN</td><td>可自愈但需观察：重试成功、降级、频控触发</td><td>全量</td></tr>
+<tr><td>INFO</td><td>关键业务流转：登录、交卷、任务下发、通知发送</td><td>全量</td></tr>
+<tr><td>DEBUG</td><td>入参出参、心跳明细、SQL</td><td><strong>关闭</strong>，排障时按 traceId 动态开启</td></tr>
+</tbody></table></div>
+<p><strong>高频日志降级</strong>：学习心跳（80 QPS）、进度上报这类不写 INFO，改为 Redis 聚合后每分钟一条汇总日志，否则日志量会被心跳淹没。</p>
+<h4 id="11-2-4-脱敏规则-硬约束">11.2.4 脱敏规则（硬约束）</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>字段</th><th>规则</th></tr></thead>
+<tbody>
+<tr><td>手机号</td><td>只保留前 3 后 4：<code>138****8888</code>；日志中<strong>禁止</strong>出现完整号码</td></tr>
+<tr><td>验证码</td><td>永不落日志（含 DEBUG）</td></tr>
+<tr><td>token / refreshToken / cookie</td><td>永不落日志，异常堆栈中的 header 需过滤</td></tr>
+<tr><td>姓名</td><td>日志中用 accountId，不写姓名</td></tr>
+<tr><td>请求体</td><td>统一走 <code>MaskingFilter</code>，命中敏感字段名（password/token/phone/idCard）即替换为 <code>***</code></td></tr>
+</tbody></table></div>
+<p><strong>实现</strong>：Logback <code>MaskingPatternLayout</code> + Jackson 序列化器双保险；上线前用正则扫一遍历史日志验证（<code>1[3-9]\d{9}</code> 命中数为 0）。</p>
+<h3 id="11-3-异常日志-后端">11.3 异常日志（后端）</h3>
+<h4 id="11-3-1-统一异常处理">11.3.1 统一异常处理</h4>
+<pre class="code"><code class="lang-java">@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    // 业务异常：可预期，不打堆栈，只记 WARN + 业务码
+    @ExceptionHandler(BizException.class)
+    public Result&lt;?&gt; handleBiz(BizException e, HttpServletRequest req) {
+        log.warn(&quot;biz error code={} msg={} uri={}&quot;, e.getCode(), e.getMessage(), req.getRequestURI());
+        return Result.fail(e.getCode(), e.getMessage());
+    }
+
+    // 系统异常：不可预期，打全堆栈 + 落 sys_error_log
+    @ExceptionHandler(Exception.class)
+    public Result&lt;?&gt; handleSystem(Exception e, HttpServletRequest req) {
+        String traceId = MDC.get(&quot;traceId&quot;);
+        errorLogService.record(ErrorLog.from(e, req, traceId));   // 异步落库
+        log.error(&quot;system error traceId={}&quot;, traceId, e);
+        return Result.fail(50001, &quot;系统繁忙，请稍后重试（&quot; + traceId + &quot;）&quot;);
+    }
+}</code></pre>
+<p><strong>关键点</strong>：错误提示里带上 traceId 短码（后 6 位），用户截图就能定位，不用来回问。</p>
+<h4 id="11-3-2-sys_error_log-表设计">11.3.2 <code>sys_error_log</code> 表设计</h4>
+<pre class="code"><code class="lang-sql">CREATE TABLE sys_error_log (
+  id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+  trace_id      VARCHAR(32)  NOT NULL,
+  occurred_at   DATETIME(3)  NOT NULL,
+  level         VARCHAR(8)   NOT NULL COMMENT &#x27;ERROR/WARN/FATAL&#x27;,
+  source        VARCHAR(16)  NOT NULL COMMENT &#x27;BACKEND/FRONTEND/JOB/MQ&#x27;,
+  tenant_id     BIGINT       NULL,
+  account_id    BIGINT       NULL,
+  module        VARCHAR(32)  NOT NULL COMMENT &#x27;auth/org/content/exam/task/...&#x27;,
+  action        VARCHAR(64)  NULL,
+  error_code    VARCHAR(16)  NULL,
+  error_type    VARCHAR(128) NOT NULL COMMENT &#x27;异常类名 或 JS 错误类型&#x27;,
+  message       VARCHAR(1000) NOT NULL,
+  stack_text    MEDIUMTEXT   NULL COMMENT &#x27;堆栈原文（前端为 sourcemap 反解后）&#x27;,
+  fingerprint   CHAR(32)     NOT NULL COMMENT &#x27;error_type+堆栈首行+module 的 MD5，用于聚合&#x27;,
+  request_uri   VARCHAR(512) NULL,
+  http_method   VARCHAR(8)   NULL,
+  params_masked TEXT         NULL COMMENT &#x27;已脱敏的入参&#x27;,
+  client_ip     VARCHAR(64)  NULL,
+  user_agent    VARCHAR(512) NULL,
+  app_version   VARCHAR(32)  NULL,
+  env           VARCHAR(16)  NOT NULL,
+  handled       TINYINT      NOT NULL DEFAULT 0 COMMENT &#x27;是否已处理&#x27;,
+  handled_by    BIGINT       NULL,
+  handled_at    DATETIME     NULL,
+  note          VARCHAR(500) NULL,
+  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_time (occurred_at),
+  KEY idx_fp (fingerprint, occurred_at),
+  KEY idx_trace (trace_id),
+  KEY idx_module (module, occurred_at),
+  KEY idx_handled (handled, occurred_at)
+) COMMENT=&#x27;异常日志明细&#x27;;</code></pre>
+<p><strong>指纹聚合</strong>：同一 <code>fingerprint</code> 在列表页折叠为一行 + 出现次数，避免一个循环报错刷满 8000 条。点开才看明细。</p>
+<p><strong>写入策略</strong>：异步（<code>@Async</code> + 有界队列 2000，满了丢弃并打 WARN），绝不因为记日志把业务拖死。前端异常走同一张表，<code>source=FRONTEND</code>。</p>
+<p><strong>保留</strong>：明细 90 天，按天分区或定时归档到对象存储；聚合统计（fingerprint 维度日汇总）保留 1 年。</p>
+<h3 id="11-4-前端异常与埋点-sdk">11.4 前端异常与埋点 SDK</h3>
+<h4 id="11-4-1-采集范围">11.4.1 采集范围</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>类型</th><th>采集方式</th><th>备注</th></tr></thead>
+<tbody>
+<tr><td>JS 运行时错误</td><td><code>window.onerror</code></td><td>含资源加载失败（<code>event.target</code> 为元素时）</td></tr>
+<tr><td>Promise 未捕获</td><td><code>unhandledrejection</code></td><td>最容易漏的一类</td></tr>
+<tr><td>React 渲染错误</td><td><code>ErrorBoundary</code>（页面级 + 组件级）</td><td>兜底 UI + 上报组件栈</td></tr>
+<tr><td>接口失败</td><td>请求拦截器</td><td>只报 5xx 与业务码异常，4xx 参数错不报</td></tr>
+<tr><td>白屏</td><td>首屏 3s 后检查挂载点无子节点</td><td>上报 DOM 快照摘要（前 200 字符）</td></tr>
+<tr><td>播放失败</td><td><code>hls.js</code> ERROR 事件</td><td>记录 m3u8 地址、错误码、网络类型</td></tr>
+<tr><td>性能</td><td><code>PerformanceObserver</code></td><td>首屏、LCP、接口耗时</td></tr>
+</tbody></table></div>
+<p><strong>面包屑</strong>：内存环形缓冲保留最近 20 条（路由切换 / 点击 / 接口调用 / 状态变更），错误发生时一并上报。没有面包屑的错误日志基本等于&quot;报错了&quot;三个字。</p>
+<h4 id="11-4-2-上报策略">11.4.2 上报策略</h4>
+<pre class="code"><code class="lang-ts">// 批量 + 失败重试 + 离线缓存
+const queue: TrackEvent[] = [];
+
+function enqueue(e: TrackEvent) {
+  queue.push(e);
+  if (queue.length &gt;= 10) flush();
+}
+
+function flush(useBeacon = false) {
+  if (!queue.length) return;
+  const batch = queue.splice(0, 20);
+  const body = JSON.stringify({ events: batch, appVersion: APP_VERSION });
+  if (useBeacon &amp;&amp; navigator.sendBeacon) {
+    navigator.sendBeacon(&#x27;/api/v1/track/batch&#x27;, new Blob([body], { type: &#x27;application/json&#x27; }));
+  } else {
+    fetch(&#x27;/api/v1/track/batch&#x27;, { method: &#x27;POST&#x27;, body, keepalive: true,
+      headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27;, &#x27;X-Trace-Id&#x27;: currentTraceId() } })
+      .catch(() =&gt; offlineStore(batch));   // 失败入 localStorage，上限 50 条
+  }
+}
+
+setInterval(() =&gt; flush(), 5000);
+window.addEventListener(&#x27;pagehide&#x27;, () =&gt; flush(true));   // 关闭页面用 beacon</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>策略</th><th>取值</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>批量大小</td><td>10 条触发 / 20 条上限</td><td>降低请求数，200 QPS 交卷峰值下不添乱</td></tr>
+<tr><td>定时</td><td>5s</td><td>兼顾实时性与合并</td></tr>
+<tr><td>错误采样</td><td>100%</td><td>错误不能采样，否则最关键的现场丢失</td></tr>
+<tr><td>性能采样</td><td>10%</td><td>数据量足够看趋势</td></tr>
+<tr><td>行为采样</td><td>100%（关键）/ 20%（浏览类）</td><td>完成任务类必须全量</td></tr>
+<tr><td>离线缓存</td><td>localStorage 50 条，7 天过期</td><td>弱网/关页不丢</td></tr>
+<tr><td>限流</td><td>单页面上报 &gt; 100 条/分钟则丢弃并打 WARN</td><td>防死循环刷爆</td></tr>
+</tbody></table></div>
+<h4 id="11-4-3-sourcemap-处理">11.4.3 SourceMap 处理</h4>
+<ul><li>构建产物 <code>*.map</code> <strong>不进 CDN</strong>，构建后单独上传到内部对象存储私有桶，按 <code>appVersion</code> 归档。</li><li>前端上报的堆栈是压缩后的（<code>a.js:1:23456</code>），服务端接收时按 <code>appVersion</code> 找到对应 map 反解，再写入 <code>stack_text</code>。</li><li>反解失败（map 缺失/版本不匹配）时保留原始堆栈并标记 <code>sourcemap_miss</code>，这类要单独告警——说明发布流程漏了上传。</li></ul>
+<h3 id="11-5-埋点体系">11.5 埋点体系</h3>
+<h4 id="11-5-1-命名规范">11.5.1 命名规范</h4>
+<pre class="code"><code>{domain}.{object}.{action}
+
+domain : auth | task | learning | exam | resource | notify | export | access | perf | error
+object : 业务对象
+action : started | succeeded | failed | submitted | completed | viewed | saved | denied</code></pre>
+<p>例：<code>exam.submitted</code>、<code>learning.progress.saved</code>、<code>task.completed</code>。<strong>全小写点号，不缩写</strong>，属性名同理。</p>
+<p><strong>为什么用点号而不是下划线</strong>：点号可按前缀分组——<code>exam.*</code> 一次取到全部考试事件，日志平台与授权也能按前缀匹配；<code>exam_submit_success</code> 只能精确匹配或模糊搜索。v1.1 的下划线命名已在附录 B 给出映射。</p>
+<h4 id="11-5-2-事件信封">11.5.2 事件信封</h4>
+<p>每个事件除业务属性外，必须带统一信封：</p>
+<pre class="code"><code class="lang-json">{
+  &quot;eventId&quot;: &quot;01J8ZK3M2Q7X9V4B6N1C8T5R3W&quot;,
+  &quot;eventName&quot;: &quot;exam.submitted&quot;,
+  &quot;schemaVersion&quot;: 1,
+  &quot;occurredAt&quot;: &quot;2026-12-03T07:07:39.412Z&quot;,
+  &quot;producer&quot;: &quot;learn-platform&quot;,
+  &quot;tenantId&quot;: 1,
+  &quot;actorHash&quot;: &quot;hmac-v1:9f2a...&quot;,
+  &quot;resourceType&quot;: &quot;attempt&quot;,
+  &quot;resourceId&quot;: &quot;55021&quot;,
+  &quot;traceId&quot;: &quot;4bf92f3577b34da6a3ce929d0e0e4736&quot;,
+  &quot;idempotencyKeyHash&quot;: &quot;sha256:...&quot;,
+  &quot;payload&quot;: {}
+}</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>规则</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>eventId</code></td><td>ULID，全局唯一；消费者按 <code>(consumerName, eventId)</code> 去重（4.11.3）</td></tr>
+<tr><td><code>schemaVersion</code></td><td>只允许向后兼容增加可选字段；删字段或改语义必须升版本并保留旧消费者窗口</td></tr>
+<tr><td><code>actorHash</code></td><td>同 <code>userHash</code>，不可逆</td></tr>
+<tr><td>投递语义</td><td>至少一次。重复投递不得重复创建分派、重复计分、重复生成导出文件</td></tr>
+</tbody></table></div>
+<h4 id="11-5-3-事件字典">11.5.3 事件字典</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>事件名</th><th>触发时机</th><th>关键属性</th><th>上报方</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td><code>auth.login.succeeded</code></td><td>登录成功并创建会话</td><td>provider、clientType、durationMs</td><td>后端</td><td>登录成功率</td></tr>
+<tr><td><code>auth.login.failed</code></td><td>登录失败</td><td>reasonCode、provider</td><td>后端</td><td>失败归因</td></tr>
+<tr><td><code>auth.sms.sent</code></td><td>验证码下发</td><td>result、providerCode</td><td>后端</td><td>短信到达率</td></tr>
+<tr><td><code>access.denied</code></td><td>权限/租户/资源范围校验拒绝</td><td>policy、reasonCode</td><td>后端</td><td>越权监控</td></tr>
+<tr><td><code>resource.viewed</code></td><td>内容读取授权成功并返回</td><td>resourceType、durationMs</td><td>后端</td><td>内容消费</td></tr>
+<tr><td><code>resource.downloaded</code></td><td>文件下载授权或完成</td><td>resourceType、bytes</td><td>后端</td><td>泄露监控</td></tr>
+<tr><td><code>course.detail.viewed</code></td><td>打开课程详情</td><td>courseId、from</td><td>前端</td><td>课程热度</td></tr>
+<tr><td><code>course.play.started</code></td><td>开始播放</td><td>courseId、itemId、assignmentId、definition</td><td>前端</td><td>播放量</td></tr>
+<tr><td><code>course.play.ended</code></td><td>播放结束</td><td>itemId、playedSec、completed</td><td>前端</td><td>完播率</td></tr>
+<tr><td><code>course.play.failed</code></td><td>播放失败</td><td>itemId、errorCode、network</td><td>前端</td><td>播放成功率</td></tr>
+<tr><td><code>course.completed</code></td><td>课程完成</td><td>courseId、assignmentId、totalSec</td><td>后端</td><td>课程完成率</td></tr>
+<tr><td><code>learning.progress.saved</code></td><td>进度成功持久化</td><td>assignmentId、nodeId、revision、progress</td><td>后端</td><td>进度一致性</td></tr>
+<tr><td><code>learning.completed</code></td><td>内容完成判定成功</td><td>assignmentId、nodeId、completedAt</td><td>后端</td><td>完成率</td></tr>
+<tr><td><code>doc.view.started</code></td><td>打开文档</td><td>itemId、pageCount</td><td>前端</td><td>文档阅读</td></tr>
+<tr><td><code>task.created</code></td><td>任务草稿创建成功</td><td>creatorHash</td><td>后端</td><td>使用分析</td></tr>
+<tr><td><code>task.published</code></td><td>任务版本与分派快照提交成功</td><td>taskVersionId、assignmentCount</td><td>后端</td><td>下发规模</td></tr>
+<tr><td><code>task.assigned</code></td><td>单个分派成功</td><td>assignmentId、taskVersionId</td><td>后端</td><td>分派一致性</td></tr>
+<tr><td><code>task.started</code></td><td>学员开始任务并绑定版本</td><td>assignmentId、courseVersionId、paperVersionId</td><td>后端</td><td>开始率（<span class="nw">BR-01</span> 快照）</td></tr>
+<tr><td><code>task.completed</code></td><td>完成规则计算为完成</td><td>assignmentId、completionReason、costHours</td><td>后端</td><td><strong>核心指标</strong></td></tr>
+<tr><td><code>task.urged</code></td><td>催学下发</td><td>assignmentId、channel</td><td>后端</td><td>催学效果</td></tr>
+<tr><td><code>exam.started</code></td><td>考试会话创建成功</td><td>attemptId、paperVersionId、attemptNo</td><td>后端</td><td>参考率</td></tr>
+<tr><td><code>exam.switched</code></td><td>切屏</td><td>attemptId、count</td><td>前端</td><td>防作弊监控</td></tr>
+<tr><td><code>exam.submitted</code></td><td>交卷事实事务提交成功</td><td>attemptId、durationMs、answerCount、status</td><td>后端</td><td>交卷成功率</td></tr>
+<tr><td><code>exam.submit.failed</code></td><td>交卷失败</td><td>attemptId、reasonCode</td><td>后端</td><td>丢卷排查</td></tr>
+<tr><td><code>exam.scored</code></td><td>自动评分或重算完成</td><td>attemptId、score、passed、scoreVersion</td><td>后端</td><td>判分时效</td></tr>
+<tr><td><code>exam.reviewed</code></td><td>人工阅卷提交并复核完成</td><td>answerId、reviewerHash、reviewVersion</td><td>后端</td><td>阅卷进度</td></tr>
+<tr><td><code>notify.sent</code></td><td>通知发送</td><td>channel、template、result</td><td>后端</td><td>触达率</td></tr>
+<tr><td><code>notify.clicked</code></td><td>通知点击</td><td>channel、template</td><td>后端</td><td>转化率</td></tr>
+<tr><td><code>export.requested</code></td><td>导出请求通过授权校验并创建 job</td><td>filterHash、format、reason</td><td>后端</td><td>导出审计</td></tr>
+<tr><td><code>export.completed</code></td><td>导出文件封存并可下载</td><td>rowCount、objectKeyHash</td><td>后端</td><td>导出时效</td></tr>
+<tr><td><code>export.failed</code></td><td>导出进入失败终态</td><td>errorCode、retryable</td><td>后端</td><td>导出失败率</td></tr>
+<tr><td><code>perf.first_screen</code></td><td>首屏完成</td><td>ms、network、device</td><td>前端</td><td>性能基线</td></tr>
+<tr><td><code>perf.api</code></td><td>接口耗时</td><td>uri、ms、code</td><td>前端</td><td>慢接口</td></tr>
+<tr><td><code>error.js</code></td><td>JS 错误</td><td>见 11.3.2</td><td>前端</td><td>稳定性</td></tr>
+</tbody></table></div>
+<blockquote>完整字典（含每个属性的类型与取值域）在 M2 阶段落为独立文档 <code>埋点字典 v1.0</code>，由产品与前端共同签字。<strong>埋点一旦上线不允许随意改名</strong>，改名等于历史数据断档；确需变更走 schemaVersion 升版 + 双写过渡。</blockquote>
+<h4 id="11-5-4-前端埋点-vs-后端埋点">11.5.4 前端埋点 vs 后端埋点</h4>
+<p><strong>原则：结果类由后端记，过程类由前端记。</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>判据</th><th>归谁</th></tr></thead>
+<tbody>
+<tr><td>涉及金额、成绩、完成状态、合规审计</td><td>后端（前端可伪造）</td></tr>
+<tr><td>需要与数据库状态对齐的</td><td>后端</td></tr>
+<tr><td>纯浏览行为、交互细节、性能</td><td>前端</td></tr>
+<tr><td>需要精确时长的（播放、停留）</td><td>前端上报 + 后端校验合并</td></tr>
+</tbody></table></div>
+<p>例：<code>task_complete</code> 必须后端记（<span class="nw">BR-02</span> 判定结果），<code>course_play_start</code> 前端记。</p>
+<h4 id="11-5-5-track_event-表">11.5.5 <code>track_event</code> 表</h4>
+<pre class="code"><code class="lang-sql">CREATE TABLE track_event (
+  id          BIGINT PRIMARY KEY AUTO_INCREMENT,
+  event_name  VARCHAR(64)  NOT NULL,
+  event_time  DATETIME(3)  NOT NULL,
+  tenant_id   BIGINT       NOT NULL,
+  account_id  BIGINT       NULL,
+  session_id  VARCHAR(64)  NULL,
+  trace_id    VARCHAR(32)  NULL,
+  page        VARCHAR(128) NULL,
+  props       JSON         NULL COMMENT &#x27;事件属性，按字典约束&#x27;,
+  app_version VARCHAR(32)  NULL,
+  channel     VARCHAR(16)  NULL COMMENT &#x27;H5/DINGTALK/PC&#x27;,
+  device      VARCHAR(64)  NULL,
+  network     VARCHAR(16)  NULL,
+  client_ip   VARCHAR(64)  NULL,
+  server_time DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_name_time (event_name, event_time),
+  KEY idx_account (account_id, event_time),
+  KEY idx_trace (trace_id)
+) COMMENT=&#x27;业务埋点事件&#x27; PARTITION BY RANGE (TO_DAYS(event_time)) (...);</code></pre>
+<ul><li><strong>按月分区</strong>，过期分区直接 <code>DROP PARTITION</code>，不做 DELETE。</li><li>写入走 MQ 异步（<code>track.event</code> topic），接口只做校验 + 投递，P95 &lt; 20ms。</li><li>明细保留 180 天，日聚合进 <code>agg_event_daily</code> 长期保留。</li></ul>
+<h4 id="11-5-6-指标映射">11.5.6 指标映射</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>指标（需求文档第 8 章）</th><th>计算来源</th></tr></thead>
+<tbody>
+<tr><td>登录成功率</td><td><code>auth.login.succeeded</code> / (<code>auth.login.succeeded</code> + <code>auth.login.failed</code>)</td></tr>
+<tr><td>视频播放成功率</td><td>1 − <code>course.play.failed</code> / <code>course.play.started</code></td></tr>
+<tr><td>交卷成功率</td><td><code>exam.submitted</code> 成功数 / (<code>exam.submitted</code> + <code>exam.submit.failed</code>)</td></tr>
+<tr><td>任务完成率</td><td><code>task.completed</code> / 任务应学人数（<code>task_assignment</code>）</td></tr>
+<tr><td>通知触达率</td><td><code>notify.sent</code> 成功数 / 应通知数</td></tr>
+<tr><td>平均学时</td><td><code>study_progress</code> 汇总（非埋点，以库为准）</td></tr>
+<tr><td>导出失败率</td><td><code>export.failed</code> / (<code>export.completed</code> + <code>export.failed</code>)</td></tr>
+<tr><td>越权尝试</td><td><code>access.denied</code> 计数（按 policy 分组）</td></tr>
+</tbody></table></div>
+<p><strong>口径纪律</strong>：完成率、及格率这类对外指标以业务库为准，埋点只用于过程分析。两者不一致时以库为准并排查埋点。</p>
+<h3 id="11-6-异常日志的查询与导出">11.6 异常日志的查询与导出</h3>
+<p>这是业务方和研发最常用的功能，也是最容易做成&quot;能看不能用&quot;的地方。</p>
+<h4 id="11-6-1-三个入口">11.6.1 三个入口</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>入口</th><th>使用者</th><th>能力</th></tr></thead>
+<tbody>
+<tr><td>管理端「系统 → 异常日志」</td><td>平台管理员 / 研发</td><td>多条件查询、指纹聚合视图、标记已处理、导出</td></tr>
+<tr><td>学员端错误页「复制错误编号」</td><td>全体用户</td><td>展示 traceId 短码 + 一键复制 + 一键反馈</td></tr>
+<tr><td>管理端「用户反馈」</td><td>客服 / 运营</td><td>用户提交的反馈与关联 traceId 的异常明细</td></tr>
+</tbody></table></div>
+<h4 id="11-6-2-查询条件">11.6.2 查询条件</h4>
+<p>时间范围（默认近 24h，最大 90 天）、级别、来源（前端/后端/任务/消息）、模块、错误码、错误类型、traceId、手机号后 4 位、是否已处理、App 版本。</p>
+<p><strong>列表默认按指纹聚合</strong>：<code>错误类型 + 消息 + 出现次数 + 首末次时间 + 影响人数</code>；切「明细」才展开逐条。</p>
+<h4 id="11-6-3-导出的两档设计">11.6.3 导出的两档设计</h4>
+<p>业务方日常排障和合规取证的安全等级完全不同，用一套参数会两头不讨好：放宽则拖库风险大，收紧则合规导出做不了。分两档：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>档位</th><th>使用者</th><th>时间范围</th><th>行数上限</th><th>签名 URL</th><th>审批</th><th>权限点</th></tr></thead>
+<tbody>
+<tr><td><strong>业务自助</strong></td><td>平台管理员 / 研发</td><td>≤ 7 天</td><td>≤ 5 万行 / 200MB</td><td>1 小时</td><td>二次确认即可</td><td><code>sys:errorlog:export</code></td></tr>
+<tr><td><strong>合规导出</strong></td><td>安全 / 合规角色</td><td>≤ 90 天</td><td>≤ 100 万行</td><td>10 分钟</td><td>必填 <code>reason</code> + 审批</td><td><code>sys:errorlog:export:compliance</code></td></tr>
+</tbody></table></div>
+<h4 id="11-6-4-导出接口契约">11.6.4 导出接口契约</h4>
+<p>沿用独立接口（语义清晰），底层复用 <code>sys_export_task</code>：</p>
+<pre class="code"><code class="lang-http">POST /api/v1/log-exports
+Idempotency-Key: 7f3a9c2e...
+{
+  &quot;timeFrom&quot;: &quot;2026-12-01T00:00:00+08:00&quot;,
+  &quot;timeTo&quot;:   &quot;2026-12-03T00:00:00+08:00&quot;,
+  &quot;tenantId&quot;: 1,
+  &quot;source&quot;:   [&quot;BACKEND&quot;, &quot;FRONTEND&quot;],
+  &quot;levels&quot;:   [&quot;ERROR&quot;],
+  &quot;modules&quot;:  [&quot;exam&quot;],
+  &quot;traceId&quot;:  null,
+  &quot;format&quot;:   &quot;CSV&quot;,
+  &quot;reason&quot;:   &quot;排查 12-02 交卷失败&quot;,
+  &quot;tier&quot;:     &quot;SELF&quot;
+}
+→ 202 { &quot;code&quot;:0, &quot;data&quot;: { &quot;jobId&quot;: 8801, &quot;status&quot;: &quot;QUEUED&quot;, &quot;estimatedRows&quot;: 3200 } }
+
+GET /api/v1/log-exports/8801
+→ { &quot;code&quot;:0, &quot;data&quot;: { &quot;status&quot;:&quot;RUNNING&quot;, &quot;progress&quot;:42, &quot;processedRows&quot;:1344 } }
+
+GET /api/v1/log-exports/8801/download
+→ { &quot;code&quot;:0, &quot;data&quot;: { &quot;url&quot;:&quot;https://...&quot;, &quot;expireAt&quot;:&quot;2026-12-03T09:00:00Z&quot;, &quot;sha256&quot;:&quot;...&quot; } }</code></pre>
+<p><strong>状态机</strong>：<code>QUEUED → RUNNING → SUCCEEDED | FAILED → EXPIRED</code></p>
+<div class="table-wrap"><table>
+<thead><tr><th>规则</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>幂等</td><td>同一 <code>Idempotency-Key</code> 重复提交返回原 <code>jobId</code>，不新建任务</td></tr>
+<tr><td>分片</td><td>按时间 + <code>id</code> 稳定排序，500 行/片；每片记录游标、行数、校验和；<strong>失败只重试当前分片</strong></td></tr>
+<tr><td>合并</td><td>分片结果在对象存储合并为单文件，总行数与各片之和必须一致</td></tr>
+<tr><td>格式</td><td>CSV（<span class="nw">UTF-8</span> BOM，Excel 直开不乱码）或 JSONL；堆栈字段转义换行</td></tr>
+<tr><td>失败重试</td><td>自动重试 2 次，之后进人工队列；<strong>禁止调用方靠重复建任务制造导出风暴</strong></td></tr>
+<tr><td>过期</td><td>文件 7 天删除，任务记录保留 90 天</td></tr>
+<tr><td>下载审计</td><td>下载动作写 <code>resource.downloaded</code> + 审计日志；<strong>签名 URL 不写入任何日志字段</strong></td></tr>
+</tbody></table></div>
+<p><strong>导出字段</strong>（与 v1.1 一致）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>列</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>时间</td><td><code>yyyy-MM-dd HH:mm:ss.SSS</code>（UTC，附时区说明行）</td></tr>
+<tr><td>requestId / traceId</td><td>完整</td></tr>
+<tr><td>级别 / 来源 / 模块</td><td>—</td></tr>
+<tr><td>错误码 / 错误类型</td><td>—</td></tr>
+<tr><td>错误消息</td><td>原文（已脱敏）</td></tr>
+<tr><td>堆栈</td><td>完整文本，CSV 中转义换行</td></tr>
+<tr><td>请求 URI / 方法</td><td>—</td></tr>
+<tr><td>入参</td><td>已脱敏 JSON</td></tr>
+<tr><td>手机号</td><td><code>138****8888</code></td></tr>
+<tr><td>账号</td><td><code>userHash</code>（不导 accountId 明文）</td></tr>
+<tr><td>IP</td><td>保留前两段：<code>10.12.*.*</code></td></tr>
+<tr><td>UA / App 版本 / 环境</td><td>—</td></tr>
+<tr><td>处理状态 / 处理人 / 备注</td><td>—</td></tr>
+</tbody></table></div>
+<p><strong>硬约束</strong>（两档通用）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>项</th><th>规则</th></tr></thead>
+<tbody>
+<tr><td>权限</td><td>查询权限与导出权限分离；合规档单独权限点</td></tr>
+<tr><td>二次确认</td><td>展示条件、预估行数、字段清单、档位，确认后才建任务</td></tr>
+<tr><td>脱敏</td><td>服务端逐行脱敏，<strong>不依赖前端</strong>；token/cookie/签名 URL 整列剔除</td></tr>
+<tr><td>文件</td><td>私有桶 + 短时签名 URL；ZIP 可选密码，密码走站内信单独下发</td></tr>
+<tr><td>水印</td><td>CSV 首两行写入导出人、时间、reason，防止二次传播后无法追溯</td></tr>
+<tr><td>审计</td><td>导出人、审批人、条件摘要、起止时间、行数、文件 SHA256、下载人与时间全部入库</td></tr>
+<tr><td>频率</td><td>单人每日 ≤ 10 次（合规档 ≤ 3 次）</td></tr>
+<tr><td>禁止项</td><td>答卷原文、完整手机号、访问令牌、完整签名 URL 默认不允许导出；确需导出须单独审批并二次脱敏</td></tr>
+</tbody></table></div>
+<p><strong><code>sys_export_task</code> 表</strong>（v1.2 补审批与分片字段）：</p>
+<pre class="code"><code class="lang-sql">CREATE TABLE sys_export_task (
+  id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+  tenant_id     BIGINT      NOT NULL,
+  biz_type      VARCHAR(32) NOT NULL COMMENT &#x27;ERROR_LOG/TASK_DETAIL/REPORT/AUDIT&#x27;,
+  tier          VARCHAR(16) NOT NULL DEFAULT &#x27;SELF&#x27; COMMENT &#x27;SELF/COMPLIANCE&#x27;,
+  query_json    JSON        NOT NULL COMMENT &#x27;查询条件快照&#x27;,
+  reason        VARCHAR(500) NULL COMMENT &#x27;合规档必填&#x27;,
+  status        VARCHAR(16) NOT NULL COMMENT &#x27;QUEUED/RUNNING/SUCCEEDED/FAILED/EXPIRED&#x27;,
+  total_rows    INT         NULL,
+  processed_rows INT        NULL,
+  shard_total   INT         NULL COMMENT &#x27;分片总数&#x27;,
+  shard_done    INT         NULL,
+  idem_key      VARCHAR(64) NULL,
+  file_name     VARCHAR(255) NULL,
+  file_key      VARCHAR(512) NULL COMMENT &#x27;对象存储 key&#x27;,
+  file_size     BIGINT      NULL,
+  file_hash     CHAR(64)    NULL COMMENT &#x27;SHA256，与导出记录对账&#x27;,
+  fail_reason   VARCHAR(500) NULL,
+  retry_count   INT         NOT NULL DEFAULT 0,
+  approved_by   BIGINT      NULL,
+  approved_at   DATETIME    NULL,
+  expire_at     DATETIME    NULL,
+  created_by    BIGINT      NOT NULL,
+  created_at    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  finished_at   DATETIME    NULL,
+  UNIQUE KEY uk_idem (idem_key),
+  KEY idx_creator (created_by, created_at),
+  KEY idx_status (status)
+) COMMENT=&#x27;异步导出任务&#x27;;</code></pre>
+<blockquote>这套 <code>sys_export_task</code> 是通用的：异常日志导出、任务明细导出（FR-TASK-11）、报表导出（FR-RPT-04）、审计导出共用一张表与同一套 Worker，不要每个导出各写一套。</blockquote>
+<h4 id="11-6-5-用户侧-一键反馈">11.6.5 用户侧&quot;一键反馈&quot;</h4>
+<p>学员端任意错误页 / 考试异常页提供：</p>
+<pre class="code"><code>出错了，请把下面的编号发给管理员
+错误编号：7f3a9c     [复制]
+[提交反馈]</code></pre>
+<ul><li>点击提交时自动带上 traceId、页面、UA、最近 3 条面包屑，写入 <code>sys_error_log</code>（<code>source=FRONTEND</code>，<code>handled=0</code>）。</li><li>外部人员（上门师傅/BPO）不会描述技术问题，这个入口决定了他们的问题能不能被处理。</li></ul>
+<h3 id="11-7-告警与值班">11.7 告警与值班</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>级别</th><th>定义</th><th>通道</th><th>响应</th></tr></thead>
+<tbody>
+<tr><td>P0</td><td>核心链路不可用：登录全挂、交卷全失败、视频全不可播</td><td>钉钉群 + 电话</td><td>15 分钟内响应</td></tr>
+<tr><td>P1</td><td>局部功能异常：某模块错误率 &gt; 5%、MQ 积压 &gt; 1 万、转码队列 &gt; 50</td><td>钉钉群 @值班</td><td>1 小时内响应</td></tr>
+<tr><td>P2</td><td>需关注：慢接口增多、短信余量 &lt; 20%、磁盘 &gt; 80%</td><td>钉钉群</td><td>次工作日处理</td></tr>
+</tbody></table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>告警规则</th><th>阈值</th><th>级别</th></tr></thead>
+<tbody>
+<tr><td>接口 5xx 比例</td><td>&gt; 1% 持续 5 分钟</td><td>P1</td></tr>
+<tr><td>登录失败率</td><td>&gt; 20% 持续 5 分钟</td><td>P0</td></tr>
+<tr><td>交卷失败数</td><td>&gt; 0 持续 2 分钟</td><td>P0</td></tr>
+<tr><td>播放失败率</td><td>&gt; 5% 持续 10 分钟</td><td>P1</td></tr>
+<tr><td>MQ 堆积</td><td>&gt; 10000</td><td>P1</td></tr>
+<tr><td>判分队列延迟</td><td>P95 &gt; 60s</td><td>P1</td></tr>
+<tr><td>SourceMap 反解失败率</td><td>&gt; 10%</td><td>P2（说明发布流程有问题）</td></tr>
+<tr><td>新增错误指纹</td><td>单指纹 10 分钟内 &gt; 100 次</td><td>P2</td></tr>
+</tbody></table></div>
+<p><strong>每条告警必须登记</strong>：<code>owner</code> + 备份 owner + 阈值 + 静默窗口 + runbook 链接。<strong>没有 owner 的告警不允许上线</strong>——否则只会变成没人看的群消息。</p>
+<p>补充规则（v1.2）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>告警规则</th><th>阈值</th><th>级别</th></tr></thead>
+<tbody>
+<tr><td>outbox 未发布事件</td><td>&gt; 0 持续 1 分钟</td><td>P1</td></tr>
+<tr><td>outbox 死信数</td><td>连续 10 条</td><td>P1</td></tr>
+<tr><td>业务事件端到端延迟</td><td>&gt; 5 分钟</td><td>P1</td></tr>
+<tr><td>重复事件率</td><td>&gt; 0.5%</td><td>P2</td></tr>
+<tr><td>导出任务积压</td><td>&gt; 15 分钟处理能力</td><td>P2</td></tr>
+<tr><td>日志采集丢失率</td><td>&gt; 0.1%</td><td>P2</td></tr>
+<tr><td>敏感字段拦截</td><td>&gt; 0 次</td><td>P1（说明有代码在写未脱敏日志）</td></tr>
+<tr><td>跨租户查询拒绝</td><td>单租户 10 分钟内 &gt; 20 次</td><td>P1（疑似越权探测）</td></tr>
+</tbody></table></div>
+<p><strong>考试保障窗口</strong>：业务方预告的考试时段，告警阈值收紧一档，值班人必须在岗，禁止发布变更。</p>
+<h3 id="11-8-存储与成本">11.8 存储与成本</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>数据</th><th>日增量（估）</th><th>保留</th><th>存储方案</th></tr></thead>
+<tbody>
+<tr><td>应用日志</td><td>2–5 GB</td><td>热 7 天 / 冷 90 天</td><td>Loki 热 + 对象存储冷</td></tr>
+<tr><td>访问日志</td><td>1–2 GB</td><td>30 天</td><td>对象存储</td></tr>
+<tr><td><code>sys_error_log</code></td><td>5–20 万行</td><td>90 天明细</td><td>MySQL + 归档</td></tr>
+<tr><td><code>track_event</code></td><td>200–500 万行</td><td>180 天</td><td>MySQL 分区 → 数仓</td></tr>
+<tr><td><code>sys_audit_log</code></td><td>1–3 万行</td><td>1 年</td><td>MySQL</td></tr>
+</tbody></table></div>
+<p><strong>成本控制</strong>：心跳/进度类日志降级聚合、埋点按采样、<code>track_event</code> 按月分区直接 drop、错误日志按指纹折叠展示（存储不变但查询快）。</p>
+<h3 id="11-9-sli-slo">11.9 SLI / SLO</h3>
+<p>指标必须<strong>按租户、接口、版本、依赖拆分</strong>，禁止只看全局平均值——全局 99% 很可能掩盖了某个租户 80%。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>SLI</th><th>目标（SLO）</th><th>计算口径</th><th>窗口</th></tr></thead>
+<tbody>
+<tr><td>登录成功率</td><td>≥ 99.9%</td><td><code>auth.login.succeeded</code> / 总登录尝试</td><td>30 天滚动</td></tr>
+<tr><td>内容打开成功率</td><td>≥ 99.9%</td><td>内容接口 2xx+3xx / 总请求</td><td>30 天滚动</td></tr>
+<tr><td>视频播放成功率</td><td>≥ 99%</td><td>1 − <code>course.play.failed</code> / <code>course.play.started</code></td><td>30 天滚动</td></tr>
+<tr><td>考试提交成功率</td><td>≥ 99.95%</td><td><code>exam.submitted</code> 成功 / 提交总尝试</td><td>30 天滚动</td></tr>
+<tr><td>API P95</td><td>&lt; 500ms</td><td>网关侧统计，排除上传下载</td><td>7 天滚动</td></tr>
+<tr><td>交卷 P95</td><td>&lt; 1s（峰值档 &lt; 1.5s）</td><td>交卷接口</td><td>7 天滚动</td></tr>
+<tr><td>异步端到端延迟</td><td>&lt; 5 分钟</td><td>事件发生 → 消费者处理完成</td><td>7 天滚动</td></tr>
+<tr><td>导出成功率</td><td>≥ 99%</td><td><code>export.completed</code> / 总导出任务</td><td>7 天滚动</td></tr>
+</tbody></table></div>
+<p><strong>错误预算</strong>：以 30 天滚动窗口计算。考试提交 SLO 99.95% 对应月错误预算约 21 分钟，<strong>一旦消耗超过 50%，冻结非必要发布</strong>，优先修稳定性而不是加功能。</p>
+<p><strong>必备监控项</strong>（缺一项即视为可观测性未就绪）：</p>
+<ul><li>结构化日志检索（按 requestId / traceId / userHash）</li><li>分布式追踪（网关 → 应用 → DB → MQ → 消费者）</li><li>数据库慢查询（&gt; 1s 记录）</li><li>队列 backlog、死信数、outbox 未发布数</li><li>Redis 命中率与错误率</li><li>对象存储 4xx/5xx、CDN 回源率</li><li>业务状态迁移计数（<code>task.completed</code>、<code>exam.scored</code> 等按小时）</li><li>审计日志检索</li></ul>
+<p><strong>演练要求</strong>：上线前至少完成三次演练——&quot;重复交卷&quot;、&quot;消息堆积恢复&quot;、&quot;数据库主从切换&quot;，每次留存时间线与结论。</p>
+<hr class="rule">
+<h2 id="12-上线准备">12. 上线准备</h2>
+<blockquote>第 1–11 章解决&quot;怎么做&quot;，本章解决&quot;能不能上&quot;。M7 试点前必须逐项闭环。</blockquote>
+<h3 id="12-1-上线前置清单">12.1 上线前置清单</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>类别</th><th>检查项</th><th>责任方</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>需求</td><td>PRD 待确认项 T-01~T-10 全部闭环</td><td>产品</td><td>☐</td></tr>
+<tr><td>设计</td><td>方案评审通过，接口契约冻结</td><td>架构</td><td>☐</td></tr>
+<tr><td>数据</td><td>组织架构导入完成，账号数与业务方核对一致</td><td>后端</td><td>☐</td></tr>
+<tr><td>数据</td><td>课程/题库/试卷迁移完成，抽查 10% 内容可正常播放与判分</td><td>内容运营</td><td>☐</td></tr>
+<tr><td>权限</td><td>角色与权限点初始化，各业务线管理员账号开通</td><td>后端</td><td>☐</td></tr>
+<tr><td>集成</td><td>钉钉应用上线（工作台入口、免登、通讯录事件订阅）</td><td>后端</td><td>☐</td></tr>
+<tr><td>集成</td><td>短信通道开通，配额与频控验证</td><td>后端</td><td>☐</td></tr>
+<tr><td>集成</td><td>视频 CDN 与存储签名验证，外部网络可播放</td><td>后端</td><td>☐</td></tr>
+<tr><td>观测</td><td>日志采集、埋点上报、告警规则全部生效</td><td>运维</td><td>☐</td></tr>
+<tr><td>观测</td><td>每条告警已绑定 owner + 备份 owner + runbook 链接</td><td>运维</td><td>☐</td></tr>
+<tr><td>观测</td><td>SLI/SLO 面板落地，能按租户/接口/版本拆分</td><td>运维</td><td>☐</td></tr>
+<tr><td>观测</td><td>异常日志导出跑通，导出一份样例给业务方确认字段</td><td>后端</td><td>☐</td></tr>
+<tr><td>可靠性</td><td>outbox relay 与消费幂等验证通过（重复投递不重复计分）</td><td>后端</td><td>☐</td></tr>
+<tr><td>可靠性</td><td>死信队列重放流程演练，禁止清空队列的操作已写进 runbook</td><td>后端</td><td>☐</td></tr>
+<tr><td>性能</td><td>常规档（300 并发）+ 峰值档（200 QPS 交卷）+ 2 倍峰值降级通过</td><td>测试</td><td>☐</td></tr>
+<tr><td>安全</td><td>越权、脱敏、防盗链、验证码防重放渗透测试通过</td><td>安全</td><td>☐</td></tr>
+<tr><td>安全</td><td>密钥托管与轮换演练完成，<code>.env</code> / 私钥 / 短信密钥未入库</td><td>安全</td><td>☐</td></tr>
+<tr><td>运维</td><td>备份恢复演练通过（RPO ≤ 5min，RTO 分层达标）</td><td>运维</td><td>☐</td></tr>
+<tr><td>运维</td><td>三次演练完成：重复交卷、消息堆积恢复、主从切换</td><td>运维</td><td>☐</td></tr>
+<tr><td>运维</td><td>8 个 runbook 评审完成，值班分层与升级路径确认</td><td>运维</td><td>☐</td></tr>
+<tr><td>业务</td><td>管理员培训完成，操作手册发布</td><td>产品</td><td>☐</td></tr>
+</tbody></table></div>
+<h3 id="12-2-数据初始化与迁移">12.2 数据初始化与迁移</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>对象</th><th>方式</th><th>校验</th></tr></thead>
+<tbody>
+<tr><td>内部人员</td><td>钉钉通讯录全量同步</td><td>人数与钉钉后台一致，部门树层级正确</td></tr>
+<tr><td>外部人员</td><td>Excel 模板导入（姓名/手机号/所属组织/标签）</td><td>逐行错误回显，去重后人数与业务方确认</td></tr>
+<tr><td>课程与资源</td><td>批量导入 + 人工抽查</td><td>抽查 10%：能播放、能预览、时长正确</td></tr>
+<tr><td>题库</td><td>Excel 导入</td><td>题量、题型分布、答案正确性抽查</td></tr>
+<tr><td>历史学习记录</td><td>仅迁近 1 年完成记录（T-09）</td><td>抽样 50 人对账，分数与完成时间一致</td></tr>
+<tr><td>历史成绩</td><td>随记录迁移</td><td>证书类数据单独核对</td></tr>
+</tbody></table></div>
+<p><strong>迁移窗口</strong>：业务低峰（周末夜间），迁移前做全量备份，迁移脚本可重跑（幂等），迁移后保留酷学院只读账号 6 个月用于对账。</p>
+<h3 id="12-3-灰度与切换">12.3 灰度与切换</h3>
+<h4 id="12-3-1-业务灰度-按业务线整批切">12.3.1 业务灰度（按业务线整批切）</h4>
+<pre class="code"><code>① 内部试点：1 个业务线（新人入职培训）+ 50 人小范围
+   ↓ 观察 1 周：完成率、播放成功率、错误率、业务方反馈
+② 扩大灰度：该业务线全量（约 1500 人）
+   ↓ 观察 1 周
+③ 业务线逐个切换：履约 → 客服 BPO → 代理商 → 信息安全
+   ↓ 每条线切换后 3 天观察期
+④ 酷学院退订（保留只读 6 个月）</code></pre>
+<p><strong>双跑期纪律</strong>：同一批人不能同时收到两个平台的任务通知，否则完成率统计会失真——<strong>切换按业务线整批切，不按人切</strong>。</p>
+<p><strong>回滚</strong>：每条业务线切换前，酷学院对应任务保持可用；切换后 3 天内出现阻断性问题，回退到酷学院重发任务，平台侧任务置为&quot;已取消&quot;。</p>
+<h4 id="12-3-2-技术灰度-canary">12.3.2 技术灰度（canary）</h4>
+<p>应用层用 canary，与业务灰度独立：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>阶段</th><th>流量</th><th>观察时长</th><th>通过条件</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>5%</td><td>15 分钟</td><td>5xx &lt; 1%、P95 达标、无新增错误指纹</td></tr>
+<tr><td>2</td><td>25%</td><td>15 分钟</td><td>同上 + 交卷成功率无下降</td></tr>
+<tr><td>3</td><td>100%</td><td>持续观察 2 小时</td><td>全部 SLI 达标</td></tr>
+</tbody></table></div>
+<p><strong>回滚阈值</strong>（任一命中立即停止放量并触发值班升级）：</p>
+<ul><li>核心接口 5 分钟错误率 &gt; 1%</li><li>P95 超过目标 2 倍且持续 10 分钟</li><li>考试提交失败率 &gt; 0.5%</li><li>队列积压超过 15 分钟处理能力</li><li>出现成绩重复、成绩丢失、任务状态错乱</li></ul>
+<p><strong>回滚顺序</strong>：先回滚应用版本 → 再按迁移设计执行向后兼容的 schema 回退 → <strong>禁止直接删除已写入字段</strong>。静态资源必须支持新旧 HTML 并存，避免回滚后 JS/CSS 版本错配。</p>
+<h3 id="12-4-依赖故障与降级">12.4 依赖故障与降级</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>依赖/故障</th><th>超时</th><th>重试责任</th><th>降级与恢复</th></tr></thead>
+<tbody>
+<tr><td>钉钉 OAuth / 免登</td><td>3s</td><td>Identity，最多 2 次</td><td>用短期会话续期；完全不可用时阻止新登录，<strong>不影响已登录用户学习</strong></td></tr>
+<tr><td>短信服务</td><td>5s</td><td>Notify，指数退避 3 次</td><td>进死信并提示稍后重试，<strong>禁止同步阻塞任务下发</strong></td></tr>
+<tr><td>Redis</td><td>100ms</td><td>应用不重试（避免连接风暴）</td><td>考试草稿直写 MySQL，限流降级；恢复后不回放过期草稿</td></tr>
+<tr><td>消息队列</td><td>1s</td><td>outbox relay</td><td>outbox 保留 7 天，恢复后按 <code>eventId</code> 幂等重放</td></tr>
+<tr><td>对象存储 / CDN</td><td>5s</td><td>客户端最多 2 次</td><td>返回资源不可用状态；<strong>不影响已保存进度与成绩</strong></td></tr>
+<tr><td>MySQL 主库不可写</td><td>—</td><td>不重试</td><td>停止发布/交卷/状态迁移，只读降级；恢复后补交卷</td></tr>
+<tr><td>视频转码</td><td>—</td><td>队列重试 2 次</td><td>先上低码率，后补高码率</td></tr>
+</tbody></table></div>
+<p><strong>原则</strong>：超时预算级联收敛（网关 10s → 应用同步接口 3s → 数据库查询 1s）；同一请求只允许一层负责重试；重试必须有预算上限，队列必须有最大堆积告警。</p>
+<h3 id="12-5-值班-事件响应与-runbook">12.5 值班、事件响应与 Runbook</h3>
+<h4 id="12-5-1-值班分层">12.5.1 值班分层</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>层级</th><th>角色</th><th>职责</th><th>权限边界</th></tr></thead>
+<tbody>
+<tr><td>L1</td><td>业务运营 / 客服</td><td>识别影响面，收集账号/任务/时间/错误编号等上下文</td><td><strong>不能修改事实数据</strong></td></tr>
+<tr><td>L2</td><td>应用研发</td><td>接口、状态机、版本绑定、交卷、消息消费异常</td><td>可执行 runbook 中的只读诊断与开关操作</td></tr>
+<tr><td>L3</td><td>平台 / DBA / 云平台</td><td>网络、实例、数据库、Redis、对象存储、MQ 故障</td><td>可执行故障切换与扩容</td></tr>
+<tr><td>安全事件</td><td>安全负责人</td><td>密钥泄露、越权、异常下载、账号盗用</td><td>保留证据，<strong>禁止自行清理日志或覆盖现场</strong></td></tr>
+</tbody></table></div>
+<h4 id="12-5-2-异常分级与响应时限">12.5.2 异常分级与响应时限</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>级别</th><th>定义</th><th>首次响应</th><th>目标恢复/缓解</th></tr></thead>
+<tbody>
+<tr><td>P0</td><td>大面积不可用、成绩错误/丢失、疑似数据泄露</td><td>5 分钟</td><td>30 分钟内止血，2 小时内恢复或切换</td></tr>
+<tr><td>P1</td><td>登录/学习/考试主链路显著受损，影响多个业务线</td><td>10 分钟</td><td>2 小时内恢复</td></tr>
+<tr><td>P2</td><td>局部功能、报表、通知或导出异常，有替代路径</td><td>30 分钟</td><td>1 个工作日内恢复</td></tr>
+<tr><td>P3</td><td>单用户、展示、低频或体验问题</td><td>1 个工作日</td><td>5 个工作日内处理</td></tr>
+</tbody></table></div>
+<p>P0/P1 必须建事件频道，指定<strong>事件指挥官、技术负责人、沟通负责人、记录员</strong>；所有时间点、决策、执行命令写入事件记录。</p>
+<h4 id="12-5-3-标准处理流程">12.5.3 标准处理流程</h4>
+<ol><li><strong>发现与确认</strong>（5 分钟内）：确认是否真实事件，记录 requestId、租户、用户、任务、时间窗口、最近变更。</li><li><strong>止血</strong>：关闭发布、限流导出/通知、暂停异常消费者、切只读或降级；<strong>不直接删数据</strong>。</li><li><strong>隔离</strong>：按故障域隔离应用/租户/队列/依赖，避免重试风暴与级联故障。</li><li><strong>恢复</strong>：先恢复服务，再修派生数据；<strong>事实表与审计日志不得被报表脚本覆盖</strong>。</li><li><strong>核对</strong>：对考试提交、任务状态、消息投递执行对账；未确认的提交进人工复核队列。</li><li><strong>沟通</strong>：按影响范围同步业务方、客服、用户，说明绕行方案与下次更新时间。</li><li><strong>复盘</strong>：P0/P1 在 3 个工作日内完成无责复盘，输出根因、触发条件、检测缺口、修复项与负责人。</li></ol>
+<h4 id="12-5-4-八个必备-runbook">12.5.4 八个必备 Runbook</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>文件</th><th>覆盖场景</th></tr></thead>
+<tbody>
+<tr><td><code>runbook-login-dependency.md</code></td><td>钉钉 OAuth / 短信异常：超时、熔断、验证码重放、人工核验</td></tr>
+<tr><td><code>runbook-exam-submit.md</code></td><td>重复交卷、超时交卷、成绩不一致；以 <code>Idempotency-Key</code>、<code>exam_attempt</code>、审计事件核对</td></tr>
+<tr><td><code>runbook-queue-backlog.md</code></td><td>消息堆积、死信、消费者扩容、幂等重放；<strong>禁止无选择清空队列</strong></td></tr>
+<tr><td><code>runbook-db-failover.md</code></td><td>主库故障、只读切换、连接池恢复、RPO 核验、回切</td></tr>
+<tr><td><code>runbook-redis-degraded.md</code></td><td>Redis 不可用、草稿降级直写、恢复后过期数据处理</td></tr>
+<tr><td><code>runbook-object-storage.md</code></td><td>资源 404/5xx、签名 URL 失效、CDN 回源、完整性校验</td></tr>
+<tr><td><code>runbook-data-reconciliation.md</code></td><td>任务/学习/考试/报表四类对账、差异冻结、修复审批、重算</td></tr>
+<tr><td><code>runbook-security-incident.md</code></td><td>密钥泄露、越权、异常下载、账号盗用、证据保全</td></tr>
+</tbody></table></div>
+<blockquote>附加：<code>runbook-logging-pipeline.md</code>、<code>runbook-log-export.md</code>、<code>runbook-audit-access.md</code>（第 11 章日志链路专用）。</blockquote>
+<h3 id="12-6-数据对账与修复边界">12.6 数据对账与修复边界</h3>
+<h4 id="12-6-1-每日对账">12.6.1 每日对账</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>对账项</th><th>口径</th></tr></thead>
+<tbody>
+<tr><td>分派数 = 学员任务数</td><td><code>task.total_count</code> vs <code>count(task_assignment where state != REMOVED)</code></td></tr>
+<tr><td>已提交考试数 = 考试事实数</td><td><code>exam_attempt</code> 提交数 vs <code>exam.submitted</code> 事件数</td></tr>
+<tr><td>最终成绩 = 报表投影</td><td><code>task_assignment.exam_best_score</code> vs <code>agg_task_stat</code></td></tr>
+<tr><td>outbox 已发布 = 消费游标</td><td><code>outbox_event.published_at is not null</code> vs <code>consumer_offset</code></td></tr>
+</tbody></table></div>
+<p>差异超过阈值自动生成工单，<strong>不允许静默修正</strong>。</p>
+<h4 id="12-6-2-修复边界">12.6.2 修复边界</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>规则</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>禁止在线改事实表</td><td>只能用带审批号的修复脚本或一次性命令</td></tr>
+<tr><td>修复前快照</td><td>保存受影响记录快照，修复后重跑对账并写审计事件</td></tr>
+<tr><td>高风险字段双人复核</td><td>成绩、通过状态、任务完成状态必须双人确认</td></tr>
+<tr><td>报表可重建</td><td>报表优先删除并按游标重建，<strong>不反向修改学习/考试事实</strong></td></tr>
+</tbody></table></div>
+<h3 id="12-7-变更与维护窗口">12.7 变更与维护窗口</h3>
+<ul><li>普通发布至少提前 1 个工作日登记影响面、迁移、回滚方案与观察指标。</li><li><strong>考试高峰、批量任务下发、月末报表期间禁止高风险变更</strong>。</li><li>紧急变更需事件指挥官批准，事后补齐记录。</li><li>数据库迁移必须支持 <strong>expand / contract 两阶段</strong>，禁止与不可逆数据删除绑定在同一次发布。</li><li>生产变更双人复核；禁止在生产直接执行 SQL 改数据（走运维工单）。</li></ul>
+<h3 id="12-8-培训与推广">12.8 培训与推广</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>对象</th><th>内容</th><th>形式</th></tr></thead>
+<tbody>
+<tr><td>业务方管理员</td><td>建课、组卷、下发任务、看报表、催学</td><td>2 小时实操培训 + 录屏</td></tr>
+<tr><td>内容编辑</td><td>资源上传规范、题库导入模板、组卷规则</td><td>1 小时 + 模板文件</td></tr>
+<tr><td>内部学员</td><td>如何找到任务、断点续播、考试注意事项</td><td>一页图文 + 钉钉群公告</td></tr>
+<tr><td>外部学员</td><td>手机号登录、微信内打开、常见问题</td><td>短信附简短指引 + H5 帮助页</td></tr>
+<tr><td>客服 / L1 值班</td><td>错误编号怎么用、如何判断影响面、不能做什么</td><td>30 分钟 + 一页速查卡</td></tr>
+</tbody></table></div>
+<p><strong>关键</strong>：外部人员占 70%，没有 IT 支持，帮助页必须极简（3 步以内），第一条就是&quot;打不开怎么办&quot;。</p>
+<h3 id="12-9-上线后-30-天观察指标">12.9 上线后 30 天观察指标</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>指标</th><th>目标</th><th>观察频率</th></tr></thead>
+<tbody>
+<tr><td>日活 / 周活</td><td>日活 ≥ 1200</td><td>每日</td></tr>
+<tr><td>登录成功率</td><td>≥ 99.9%</td><td>每日</td></tr>
+<tr><td>播放成功率</td><td>≥ 99%</td><td>每日</td></tr>
+<tr><td>交卷成功率</td><td>≥ 99.95%</td><td>每次考试后</td></tr>
+<tr><td>任务完成率</td><td>≥ 迁移前均值</td><td>每周</td></tr>
+<tr><td>新增错误指纹数</td><td>逐周下降</td><td>每周</td></tr>
+<tr><td>用户反馈量</td><td>逐周下降，且 100% 有处理结论</td><td>每周</td></tr>
+<tr><td>平均接口 P95</td><td>&lt; 500ms</td><td>每日</td></tr>
+<tr><td>告警误报率</td><td>&lt; 20%</td><td>每周（用于校准阈值）</td></tr>
+<tr><td>人工介入次数</td><td>逐周下降</td><td>每周</td></tr>
+</tbody></table></div>
+<h3 id="12-10-上线验收清单">12.10 上线验收清单</h3>
+<blockquote>以下任一项未打勾，方案只能视为&quot;开发可用设计&quot;，不能视为&quot;生产上线设计&quot;。</blockquote>
+<ul><li>[ ] 业务决策已记录（D-01~D-04），需求 / API / 状态机 / 权限矩阵一致</li><li>[ ] 生产拓扑、域名、证书、WAF、密钥、第三方白名单已验收</li><li>[ ] 数据库备份可恢复，RPO ≤ 5min / RTO 分层目标演练有记录</li><li>[ ] 常规档（300 并发）与峰值档（200 QPS 交卷）压测通过，2 倍峰值可降级不丢卷</li><li>[ ] 慢依赖降级通过：Redis 不可用、短信变慢、对象存储失败、钉钉不可用</li><li>[ ] 重复交卷、消息堆积恢复、主从切换三次演练完成</li><li>[ ] 安全测试、依赖扫描、越权测试、验证码防刷、日志脱敏全部通过</li><li>[ ] 灰度 / 回滚 / 迁移 / 数据修复 runbook 已演练</li><li>[ ] 监控、告警（含 owner）、值班人与应急联系人已配置</li><li>[ ] 日志链路可用：凭一个 requestId 能从网关追到消费者与前端错误</li><li>[ ] 异常日志导出跑通，导出一份样例给业务方确认字段</li><li>[ ] 管理员、客服、阅卷人、学员操作手册已发布</li><li>[ ] 端到端验收：登录 → 分派 → 学习 → 考试 → 统计 → 导出</li></ul>
+<h3 id="12-11-架构审计结论">12.11 架构审计结论</h3>
+<p>对照上线控制点自查，结论分级：</p>
+<div class="table-wrap"><table>
+<thead><tr><th>审计项</th><th>结论</th><th>缺口</th><th>优先级</th></tr></thead>
+<tbody>
+<tr><td>核心事实与版本冻结</td><td>设计通过</td><td>缺&quot;并发发布 + 并发开始&quot;的数据库约束测试</td><td>阻断</td></tr>
+<tr><td>考试幂等与成绩正确性</td><td>设计通过</td><td>缺超时交卷、重复回调、阅卷并发的实测</td><td>阻断</td></tr>
+<tr><td>依赖故障隔离</td><td>设计通过</td><td>降级路径需在 staging 逐项验证</td><td>高</td></tr>
+<tr><td>队列可靠性</td><td>设计通过</td><td>缺事件 schema 版本演练与积压上限实测</td><td>阻断</td></tr>
+<tr><td>数据恢复</td><td>未验证</td><td>无真实备份恢复与回切证据</td><td>阻断</td></tr>
+<tr><td>安全与隐私</td><td>部分通过</td><td>缺威胁建模、渗透报告、密钥轮换演练</td><td>阻断</td></tr>
+<tr><td>可观测性</td><td>设计通过</td><td>缺面板落地、告警接收人确认、演练记录</td><td>阻断</td></tr>
+<tr><td>运维可操作性</td><td>部分通过</td><td>runbook 尚未实际演练</td><td>高</td></tr>
+<tr><td>扩展与成本</td><td>未验证</td><td>缺真实带宽、存储、数据库成本基线</td><td>中</td></tr>
+<tr><td>前后端兼容</td><td>设计通过</td><td>需在 CI 接入 OpenAPI 契约检查</td><td>高</td></tr>
+</tbody></table></div>
+<p><strong>整改顺序</strong>：</p>
+<ol><li>先做考试提交/成绩一致性、版本绑定并发、数据库恢复演练——这三项保护不可逆业务事实。</li><li>再做可观测性落地、告警路由、事件指挥与 8 个 runbook 演练。</li><li>再做安全测试、密钥轮换、数据生命周期与越权验证。</li><li>最后用真实流量校准成本、扩容水位与拆分边界。</li></ol>
+<p><strong>复审</strong>：上线后 30 天复审告警误报率、队列峰值、交卷错误率、人工介入次数，据此更新容量与拆分决策。</p>
+<hr class="rule">
+<h2 id="13-演进路线">13. 演进路线</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>阶段</th><th>范围</th><th>关键交付</th></tr></thead>
+<tbody>
+<tr><td><strong>Phase 1（MVP）</strong></td><td>组织/账号、资源、课程、题库、试卷、任务（三形态）、学习、考试、报表、通知、H5</td><td>单业务线跑通（新人入职培训）</td></tr>
+<tr><td><strong>Phase 2</strong></td><td>证书、问卷外接、学习项目（多任务编排）、报表增强、开放接口、企微/邮件通道</td><td>4 类业务全量切换，酷学院退订</td></tr>
+<tr><td><strong>Phase 3</strong></td><td>直播接入、实操作业、积分体系、AI 出题/推荐、人脸监考、多语言</td><td>按业务诉求排期</td></tr>
+</tbody></table></div>
+<p><strong>架构演进触发点</strong>：见 3.3 节。当前不做预设性拆分。</p>
+<hr class="rule">
+<h2 id="14-风险与应对">14. 风险与应对</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>风险</th><th>影响</th><th>应对</th></tr></thead>
+<tbody>
+<tr><td>外部人员规模超预期（代理商数不明，T-08）</td><td>容量与短信成本失控</td><td>一期按 1 万账号设计，压测按 1.2 万验证；短信走频控 + 站内信降级</td></tr>
+<tr><td>钉钉免登在外部网络环境不稳定</td><td>内部人员无法进入</td><td>保留手机号登录作为降级通道</td></tr>
+<tr><td>视频转码资源不足</td><td>内容上线延迟</td><td>转码 Worker 独立扩容；支持&quot;先上线低码率，后补高码率&quot;</td></tr>
+<tr><td>全员考试集中交卷</td><td>丢卷（最严重）</td><td>异步判分 + 本地幂等 + 强制交卷兜底任务；考试前压测</td></tr>
+<tr><td>历史数据迁移口径不清（T-09）</td><td>审计追溯断档</td><td>只迁近 1 年完成记录，保留酷学院只读账号 6 个月</td></tr>
+<tr><td>业务方需求蔓延（问卷/直播/实操）</td><td>一期延期</td><td>明确 P0 边界，P1/P2 走变更流程</td></tr>
+<tr><td>外部人员代学代考</td><td>培训效果失真</td><td>手机号绑定 + 切屏监控 + 设备指纹；高频异常人工复核</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="15-交付计划-建议">15. 交付计划（建议）</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>阶段</th><th>主要工作</th><th>关键产出</th></tr></thead>
+<tbody>
+<tr><td>M1 需求冻结</td><td>需求评审、待确认项闭环</td><td>PRD v1.0 签字</td></tr>
+<tr><td>M2 设计冻结</td><td>本文档评审、接口契约、DDL</td><td>方案设计 v1.0、接口文档</td></tr>
+<tr><td>M3 基础能力</td><td>认证、组织同步、权限、资源上传转码</td><td>可登录、可传资源</td></tr>
+<tr><td>M4 内容与考试</td><td>课程、题库、试卷、考试引擎、阅卷</td><td>可建课、可考试</td></tr>
+<tr><td>M5 任务与学习</td><td>任务编排下发、快照、进度、完成判定、通知</td><td>全链路跑通</td></tr>
+<tr><td>M6 报表与 H5</td><td>报表、导出、H5 全功能</td><td>可试点</td></tr>
+<tr><td>M7 观测与运维就绪</td><td>日志采集、埋点上报、异常日志导出、告警规则、压测</td><td>第 12.1 节清单全绿</td></tr>
+<tr><td>M8 试点</td><td>新人入职培训真实跑一期（50 人 → 全量）</td><td>试点报告</td></tr>
+<tr><td>M9 全量切换</td><td>4 类业务按业务线逐条迁移、酷学院退订</td><td>切换完成</td></tr>
+<tr><td>M10 上线观察</td><td>30 天指标跟踪、错误指纹收敛、反馈闭环</td><td>观察报告</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="附录-a-需求-设计映射">附录 A：需求 → 设计映射</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>需求编号</th><th>设计落点</th></tr></thead>
+<tbody>
+<tr><td>FR-ORG-01/02</td><td>4.2 组织架构同步（事件 + 对账双通道）</td></tr>
+<tr><td>FR-RES-03/07</td><td>4.4 媒体处理链路（HLS + 签名）</td></tr>
+<tr><td>FR-CRS-04</td><td>4.3.1 内容版本化（发布即冻结）</td></tr>
+<tr><td>FR-TASK-01~04</td><td>4.3.2 首次触达快照 + 4.5.2 完成判定</td></tr>
+<tr><td>FR-EXAM-01/05</td><td>4.6.1 开考（抽题固化）</td></tr>
+<tr><td>FR-EXAM-04</td><td>4.6.4 防作弊</td></tr>
+<tr><td>FR-EXAM-06/07</td><td>4.6.3 交卷异步判分 + 阅卷队列</td></tr>
+<tr><td>FR-STUDY-01~04</td><td>4.5.1 心跳与聚合</td></tr>
+<tr><td>FR-RPT-01~05</td><td>4.9 统计与报表（双轨）</td></tr>
+<tr><td>FR-MSG-01~05</td><td>4.8 消息通知（路由 + 频控）</td></tr>
+<tr><td><span class="nw">BR-01</span></td><td>4.3 内容版本化与任务快照（<span class="nw">ADR-03</span>）</td></tr>
+<tr><td><span class="nw">BR-07</span></td><td>4.6.4 防作弊</td></tr>
+<tr><td>NFR 性能</td><td>第 9 章 容量与性能设计</td></tr>
+<tr><td>NFR 安全</td><td>第 10 章 安全设计</td></tr>
+<tr><td>FR-LOG-01~08</td><td>11.2 日志规范 / 11.3 异常日志 / 11.4 前端 SDK</td></tr>
+<tr><td>FR-LOG-09~12</td><td>11.5 埋点体系（事件字典 + 前后端分工）</td></tr>
+<tr><td>FR-LOG-13~16</td><td>11.6 异常日志查询与导出（<code>sys_export_task</code>）</td></tr>
+<tr><td>NFR 可观测性</td><td>第 11 章 日志、埋点与异常诊断（11.9 SLI/SLO）</td></tr>
+<tr><td>NFR 运维</td><td>第 12 章 上线准备（清单 / 迁移 / 灰度 / 应急 / 对账）</td></tr>
+<tr><td>NFR 可靠性</td><td>4.11 Outbox 可靠投递 + 12.4 依赖故障降级</td></tr>
+<tr><td>FR-LOG-17</td><td>11.7 告警分级（含 owner / runbook 绑定）</td></tr>
+<tr><td>FR-LOG-18</td><td>11.1 六层日志保留策略 + 11.8 存储成本</td></tr>
+<tr><td>—</td><td>第 12.5 值班分层、12.6 对账边界、12.7 变更窗口</td></tr>
+</tbody></table></div>
+<hr class="rule">
+<h2 id="附录-b-事件命名映射-v1-1-v1-2">附录 B：事件命名映射（v1.1 → v1.2）</h2>
+<p>v1.1 用下划线扁平命名，v1.2 改为 <code>domain.object.action</code>。<strong>已上线数据需双写过渡一个版本</strong>，历史数据按此表映射。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>v1.1</th><th>v1.2</th></tr></thead>
+<tbody>
+<tr><td><code>auth_login_success</code></td><td><code>auth.login.succeeded</code></td></tr>
+<tr><td><code>auth_login_fail</code></td><td><code>auth.login.failed</code></td></tr>
+<tr><td><code>auth_sms_send</code></td><td><code>auth.sms.sent</code></td></tr>
+<tr><td><code>course_detail_view</code></td><td><code>course.detail.viewed</code></td></tr>
+<tr><td><code>course_play_start</code></td><td><code>course.play.started</code></td></tr>
+<tr><td><code>course_play_end</code></td><td><code>course.play.ended</code></td></tr>
+<tr><td><code>course_play_error</code></td><td><code>course.play.failed</code></td></tr>
+<tr><td><code>course_complete</code></td><td><code>course.completed</code></td></tr>
+<tr><td><code>doc_view_start</code></td><td><code>doc.view.started</code></td></tr>
+<tr><td><code>exam_start</code></td><td><code>exam.started</code></td></tr>
+<tr><td><code>exam_switch_screen</code></td><td><code>exam.switched</code></td></tr>
+<tr><td><code>exam_submit_success</code></td><td><code>exam.submitted</code></td></tr>
+<tr><td><code>exam_submit_fail</code></td><td><code>exam.submit.failed</code></td></tr>
+<tr><td><code>exam_grade_done</code></td><td><code>exam.scored</code></td></tr>
+<tr><td><code>task_list_view</code></td><td><code>task.list.viewed</code></td></tr>
+<tr><td><code>task_enter</code></td><td><code>task.started</code></td></tr>
+<tr><td><code>task_complete</code></td><td><code>task.completed</code></td></tr>
+<tr><td><code>task_urging_receive</code></td><td><code>task.urged</code></td></tr>
+<tr><td><code>notify_send</code></td><td><code>notify.sent</code></td></tr>
+<tr><td><code>notify_click</code></td><td><code>notify.clicked</code></td></tr>
+<tr><td><code>perf_first_screen</code></td><td><code>perf.first_screen</code></td></tr>
+<tr><td><code>perf_api</code></td><td><code>perf.api</code></td></tr>
+<tr><td><code>error_js</code></td><td><code>error.js</code></td></tr>
+</tbody></table></div>
+<p><strong>新增</strong>（v1.2 引入，v1.1 无对应）：<code>access.denied</code>、<code>resource.viewed</code>、<code>resource.downloaded</code>、<code>learning.progress.saved</code>、<code>learning.completed</code>、<code>task.created</code>、<code>task.published</code>、<code>task.assigned</code>、<code>exam.reviewed</code>、<code>export.requested</code>、<code>export.completed</code>、<code>export.failed</code>。</p>
+<hr class="rule">
+<p><em>本文档为方案设计基线，接口契约、DDL 与埋点字典需在 M2 阶段细化为独立文档。</em></p>
+</article>
+    </div>
+  </main>
+</div>
+<script>
+const btns = document.querySelectorAll('.switch button');
+const docs = document.querySelectorAll('.doc');
+const tocBoxes = document.querySelectorAll('.toc');
+const docName = document.getElementById('docName');
+const navTitle = document.getElementById('navTitle');
+
+function activate(key){
+  btns.forEach(b=>b.classList.toggle('on', b.dataset.key===key));
+  docs.forEach(d=>d.classList.toggle('on', d.dataset.key===key));
+  tocBoxes.forEach(t=>t.style.display = (t.dataset.key===key?'block':'none'));
+  const b = [...btns].find(x=>x.dataset.key===key);
+  docName.textContent = b.dataset.name;
+  navTitle.textContent = b.dataset.name + ' 目录';
+  window.scrollTo({top:0});
+  spy();
+}
+btns.forEach(b=>b.onclick=()=>activate(b.dataset.key));
+
+function spy(){
+  const active = document.querySelector('.doc.on');
+  if(!active) return;
+  const links = [...document.querySelectorAll('.toc[data-key="'+active.dataset.key+'"] a')];
+  const heads = links.map(a=>document.getElementById(a.dataset.target)).filter(Boolean);
+  let cur = heads[0];
+  for(const h of heads){
+    if(h.getBoundingClientRect().top <= 90) cur = h; else break;
+  }
+  links.forEach(a=>a.classList.toggle('active', cur && a.dataset.target===cur.id));
+}
+window.addEventListener('scroll', spy, {passive:true});
+const qs = new URLSearchParams(location.search).get('doc');
+activate(qs === 'design' ? 'design' : 'prd');
+if (location.hash.length > 1) {
+  const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (el) setTimeout(() => el.scrollIntoView({block: 'start'}), 30);
+}
+</script>
+</body>
+</html>

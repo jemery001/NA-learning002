@@ -1,0 +1,99 @@
+# 前端门禁流水线（GitLab CI）
+# 用法：复制到项目根 .gitlab-ci.yml，或作为 include 片段并入既有流水线。
+# 门禁策略：静态检查 → 测试 → 构建，任一失败即阻断合并。
+
+stages:
+  - install
+  - static
+  - test
+  - build
+
+variables:
+  NODE_IMAGE: node:22.22.2
+  PNPM_VERSION: 10.24.0
+  # 子应用 ID：与「前端子应用管理」登记值一致，测试/线上各自维护
+  APP_ID: na-learning-admin
+  GIT_DEPTH: 1
+
+default:
+  image: $NODE_IMAGE
+  before_script:
+    - corepack enable pnpm
+    - corepack prepare pnpm@$PNPM_VERSION --activate
+    - pnpm config set store-dir .pnpm-store
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+
+install:
+  stage: install
+  script:
+    - pnpm install --frozen-lockfile
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - node_modules/
+      - pnpm-lock.yaml
+
+# ---------- 静态检查（并行） ----------
+typecheck:
+  stage: static
+  needs: [install]
+  script:
+    - pnpm typecheck
+  allow_failure: false
+
+lint:
+  stage: static
+  needs: [install]
+  script:
+    - pnpm lint
+  allow_failure: false
+
+format-check:
+  stage: static
+  needs: [install]
+  script:
+    - pnpm format:check
+  allow_failure: false
+
+guard-boundaries:
+  stage: static
+  needs: [install]
+  script:
+    - node scripts/check-boundaries.mjs
+  allow_failure: false
+
+guard-deps:
+  stage: static
+  needs: [install]
+  script:
+    - node scripts/check-deps.mjs
+  allow_failure: false
+
+# ---------- 测试 ----------
+unit-test:
+  stage: test
+  needs: [install]
+  script:
+    - pnpm test
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - coverage/
+
+# ---------- 构建 ----------
+build:
+  stage: build
+  needs: [install, typecheck, lint]
+  script:
+    - pnpm build
+  artifacts:
+    expire_in: 7 days
+    paths:
+      - dist/

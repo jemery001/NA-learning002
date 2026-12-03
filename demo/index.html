@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习平台 · 首页</title>
+<style>
+/* ============ 设计 token ============ */
+:root{
+  --bg:#f4f6f9;
+  --surface:#ffffff;
+  --surface-soft:#f7f9fc;
+  --border:#e9edf2;
+  --border-strong:#dfe4ec;
+
+  --text:#1b1f27;
+  --text-2:#5b6472;
+  --text-3:#8d96a3;
+
+  --primary:#1677ff;
+  --primary-weak:#eaf2ff;
+  --success:#16a34a;
+  --success-weak:#e8f7ee;
+  --warning:#d97706;
+  --warning-weak:#fff4e5;
+  --danger:#dc2626;
+  --danger-weak:#fdecec;
+
+  --radius-card:14px;
+  --radius-inner:10px;
+  --radius-chip:999px;
+
+  /* 阴影只用于表达层级，结构用 border */
+  --shadow-1:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+  --shadow-2:0 6px 16px rgba(16,24,40,.07), 0 1px 3px rgba(16,24,40,.04);
+  --ring:inset 0 0 0 1px rgba(0,0,0,.08);
+
+  --container:1200px;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;color:var(--text);
+  background-color:var(--bg);
+  /* 极淡点阵底纹，避免大面积纯色发闷 */
+  background-image:radial-gradient(rgba(17,24,39,.022) 1px, transparent 1px);
+  background-size:22px 22px;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
+
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round}
+.ico-14{width:14px;height:14px}
+.num{font-variant-numeric:tabular-nums}
+
+.wrap{max-width:var(--container);margin:0 auto;padding:0 24px}
+
+/* ============ 顶栏 ============ */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.topbar-inner{height:56px;display:flex;align-items:center;gap:36px}
+
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:.2px}
+.brand-mark{width:22px;height:22px;border-radius:7px;
+  background:linear-gradient(135deg,#1677ff,#5b8def);box-shadow:var(--ring);
+  display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+.brand small{font-weight:500;color:var(--text-3);font-size:12px;letter-spacing:0}
+
+.nav{display:flex;align-items:center;gap:4px;margin-left:4px}
+.nav a{
+  padding:7px 12px;border-radius:8px;font-size:14.5px;color:var(--text-2);
+  transition:background-color .15s,color .15s;
+}
+.nav a.on{color:var(--text);font-weight:600;background:var(--surface-soft)}
+@media (hover:hover){
+  .nav a:hover{background:var(--surface-soft);color:var(--text)}
+}
+
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+.search{
+  display:flex;align-items:center;gap:8px;width:240px;height:34px;padding:0 10px;
+  background:var(--surface-soft);border:1px solid transparent;border-radius:8px;
+  color:var(--text-3);font-size:13.5px;transition:border-color .15s,background-color .15s;
+}
+.search input{
+  flex:1;min-width:0;border:none;background:none;outline:none;font:inherit;color:var(--text);
+}
+.search input::placeholder{color:var(--text-3)}
+.search kbd{
+  font:inherit;font-size:11px;color:var(--text-3);background:#fff;
+  border:1px solid var(--border-strong);border-radius:5px;padding:1px 5px;white-space:nowrap;
+}
+.search:focus-within{background:#fff;border-color:var(--primary)}
+.btn-admin{
+  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;
+  border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;
+  color:var(--text-2);background:#fff;transition:border-color .15s,color .15s;
+}
+@media (hover:hover){
+  .btn-admin:hover{border-color:var(--primary);color:var(--primary)}
+}
+
+/* ============ 卡片 ============ */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);
+  box-shadow:var(--shadow-1);
+}
+.section{padding:20px 22px 22px;margin-top:16px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.section-title{font-size:17px;font-weight:650;letter-spacing:-.2px;margin:0}
+.more{
+  display:inline-flex;align-items:center;gap:2px;font-size:13px;color:var(--text-3);
+  padding:3px 4px;border-radius:6px;transition:color .15s;
+  white-space:nowrap;flex:none;
+}
+@media (hover:hover){
+  .more:hover{color:var(--primary)}
+}
+
+/* ============ 公告 ============ */
+.banner{
+  margin-top:16px;padding:13px 18px;display:flex;align-items:center;gap:12px;
+  background:linear-gradient(96deg,#f5f9ff 0%,#eef4ff 62%,#f2f7ff 100%);
+  border-color:#e2ecff;
+}
+.banner-icon{
+  width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;
+  display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgba(22,119,255,.28)
+}
+.banner-text{font-size:14px;color:#243044;min-width:0}
+.banner-text b{font-weight:600}
+.banner .more{margin-left:auto;color:#6b7d99}
+
+/* ============ 课程 ============ */
+.course-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.course{cursor:pointer;border-radius:var(--radius-inner)}
+.cover{
+  position:relative;aspect-ratio:16/9;border-radius:var(--radius-inner);overflow:hidden;
+  box-shadow:var(--ring);
+  display:grid;place-items:center;isolation:isolate;
+}
+/* 封面抽象层：渐变 + 高光 + 几何形，避免依赖外部图片 */
+.cover::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(120% 90% at 82% 12%, rgba(255,255,255,.34), transparent 58%),
+    radial-gradient(70% 60% at 12% 92%, rgba(0,0,0,.16), transparent 62%);
+}
+.cover::after{
+  content:"";position:absolute;inset:-32% -22% auto auto;width:72%;aspect-ratio:1;
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.30) 0%,rgba(255,255,255,.13) 44%,transparent 68%);
+  filter:blur(14px);
+}
+.cover-1{background:linear-gradient(135deg,#7b5cff 0%,#9b6bff 46%,#b07cff 100%)}
+.cover-2{background:linear-gradient(135deg,#f0b23c 0%,#f5c86a 48%,#f7d489 100%)}
+.cover-3{background:linear-gradient(135deg,#5b6cf0 0%,#7b6bf5 50%,#9a72f8 100%)}
+.cover-4{background:linear-gradient(135deg,#6b4fe0 0%,#8a5cf0 48%,#a86bf2 100%)}
+
+.cover-tag{
+  position:absolute;top:0;right:0;z-index:2;
+  padding:3px 8px;border-bottom-left-radius:8px;
+  background:rgba(34,197,94,.94);color:#fff;font-size:11px;font-weight:600;letter-spacing:.2px;
+}
+.cover-title{
+  position:relative;z-index:1;padding:0 18px;text-align:center;
+  color:#fff;font-size:13px;font-weight:600;line-height:1.5;letter-spacing:.2px;
+  text-shadow:0 1px 2px rgba(0,0,0,.18);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.cover-play{
+  position:absolute;z-index:2;left:50%;bottom:9px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:var(--radius-chip);
+  background:rgba(255,255,255,.9);color:#3b2a6b;font-size:11px;font-weight:600;
+  opacity:0;transition:opacity .18s;
+}
+@media (hover:hover){
+  .course:hover .cover-play{opacity:1}
+  .course:hover .cover{box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 8px 20px rgba(16,24,40,.14)}
+}
+
+.course-body{padding:11px 2px 0}
+.course-title{
+  font-size:14.5px;font-weight:600;line-height:1.45;margin:0 0 7px;letter-spacing:-.1px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:42px;
+}
+.course-meta{display:flex;align-items:center;gap:5px;color:var(--text-3);font-size:12.5px}
+.course-meta .ico{width:13px;height:13px}
+.course-meta .sep{width:3px;height:3px;border-radius:50%;background:#cbd2dc;flex:none}
+.course-foot{
+  display:flex;align-items:center;gap:12px;margin-top:9px;padding-top:9px;
+  border-top:1px solid #f2f4f8;color:var(--text-3);font-size:12px;
+}
+.stat{display:inline-flex;align-items:center;gap:4px}
+.stat .ico{width:13px;height:13px}
+.rate{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--text-2);font-weight:600}
+.rate .ico{width:13px;height:13px;color:#f5a623;fill:#f5a623;stroke:none}
+
+/* ============ 我的任务 ============ */
+.tabs{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.tab{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 11px;border-radius:8px;font-size:13.5px;color:var(--text-2);
+  transition:background-color .15s,color .15s;
+}
+.tab .ico{width:14px;height:14px;color:var(--text-3)}
+.tab.on{background:var(--primary-weak);color:var(--primary);font-weight:600}
+.tab.on .ico{color:var(--primary)}
+@media (hover:hover){
+  .tab:not(.on):hover{background:var(--surface-soft);color:var(--text)}
+}
+.tab-count{
+  min-width:16px;height:16px;padding:0 4px;border-radius:var(--radius-chip);
+  background:var(--danger);color:#fff;font-size:10.5px;font-weight:600;
+  display:inline-grid;place-items:center;line-height:1;
+}
+
+.task-list{display:flex;flex-direction:column}
+.task{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;
+  padding:14px 0;border-top:1px solid #f2f4f8;
+}
+.task:first-child{border-top:none}
+.task-icon{
+  width:36px;height:36px;border-radius:9px;display:grid;place-items:center;
+  background:var(--surface-soft);color:var(--text-2);border:1px solid var(--border);
+}
+.task-icon.k-study{background:#eef4ff;color:#2f6fe4;border-color:#dfe9fd}
+.task-icon.k-exam{background:#fff4e5;color:#c2760a;border-color:#ffe8c7}
+.task-icon.k-project{background:#f0edff;color:#6d4ff0;border-color:#e4dcff}
+
+.task-main{min-width:0}
+.task-title{
+  font-size:14.5px;font-weight:600;margin:0 0 4px;letter-spacing:-.1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.task-sub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--text-3);font-size:12.5px}
+.task-sub .dot{width:3px;height:3px;border-radius:50%;background:#cbd2dc;flex:none}
+.task-sub .warn{color:var(--warning)}
+.task-sub .danger{color:var(--danger)}
+.task-sub .badge{font-size:11px;padding:1px 7px;margin-left:2px}
+
+.task-right{display:flex;align-items:center;gap:16px}
+.progress{width:112px}
+.progress-bar{height:5px;border-radius:var(--radius-chip);background:#eef1f5;overflow:hidden}
+.progress-bar i{display:block;height:100%;border-radius:inherit;
+  background:linear-gradient(90deg,#3b82f6,#1677ff)}
+.progress-text{font-size:11.5px;color:var(--text-3);margin-top:4px;text-align:right}
+.score{font-size:19px;font-weight:700;letter-spacing:-.4px;color:var(--success)}
+.score small{font-size:11.5px;font-weight:500;color:var(--text-3);margin-left:2px}
+
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:var(--radius-chip);
+  font-size:11.5px;font-weight:600;white-space:nowrap;
+}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.b-doing{background:var(--primary-weak);color:#1a66d6}
+.b-todo{background:#f1f3f6;color:#6b7480}
+.b-done{background:var(--success-weak);color:#12873f}
+.b-over{background:var(--danger-weak);color:#c02727}
+
+.btn-go{
+  display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 12px;
+  border-radius:7px;font-size:13px;font-weight:600;
+  background:var(--primary);color:#fff;white-space:nowrap;
+  box-shadow:0 1px 2px rgba(22,119,255,.3);
+  transition:background-color .15s;
+}
+@media (hover:hover){ .btn-go:hover{background:#0e63d8} }
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 12px;
+  border-radius:7px;font-size:13px;font-weight:500;
+  border:1px solid var(--border-strong);color:var(--text-2);background:#fff;
+  transition:border-color .15s,color .15s;white-space:nowrap;
+}
+@media (hover:hover){ .btn-ghost:hover{border-color:var(--primary);color:var(--primary)} }
+
+/* 空状态 */
+.empty{
+  padding:34px 0 30px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  color:var(--text-3);font-size:13px;text-align:center;
+}
+.empty-art{width:76px;height:76px;opacity:.9}
+.empty a{color:var(--primary);font-weight:600}
+
+/* ============ 底部四栏 ============ */
+.bottom{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1.12fr;gap:16px;margin-top:16px;
+  align-items:stretch;
+}
+.panel{padding:16px 18px 18px;display:flex;flex-direction:column}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.panel-title{font-size:15px;font-weight:650;margin:0;letter-spacing:-.1px}
+.icon-btn{
+  display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--text-3);
+  padding:3px 6px;border-radius:6px;transition:color .15s,background-color .15s;
+}
+@media (hover:hover){ .icon-btn:hover{color:var(--primary);background:var(--surface-soft)} }
+
+/* 讲师 */
+.teacher{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f2f4f8}
+.teacher:first-of-type{border-top:none}
+.teacher > div{min-width:0}
+.avatar{
+  width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
+  color:#fff;font-size:13px;font-weight:600;box-shadow:var(--ring);
+}
+.av-1{background:linear-gradient(135deg,#5b8def,#7b6bf5)}
+.av-2{background:linear-gradient(135deg,#f0a93c,#f5c86a)}
+.av-3{background:linear-gradient(135deg,#3fb6a8,#5ec9a8)}
+.teacher-name{font-size:13.5px;font-weight:600;line-height:1.4}
+.teacher-sub{font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teacher-right{margin-left:auto;flex:none;min-width:38px;display:flex;align-items:baseline;justify-content:flex-end;gap:2px;font-size:11.5px;color:var(--text-3);white-space:nowrap}
+.teacher-right b{font-size:13.5px;color:var(--text);font-weight:650;margin-right:1px}
+
+/* 排行 */
+.mine{
+  background:var(--surface-soft);border-radius:var(--radius-inner);padding:9px 12px;
+  display:flex;align-items:center;gap:14px;margin-bottom:10px;
+  border:1px solid #eff2f7;
+}
+.mine-item{display:flex;flex-direction:column;gap:1px}
+.mine-label{font-size:11px;color:var(--text-3)}
+.mine-value{font-size:14px;font-weight:700;letter-spacing:-.2px}
+.mine-value.muted{font-weight:600;color:var(--text-3);font-size:13px}
+.mine-sep{width:1px;height:22px;background:var(--border)}
+
+.rank{display:flex;align-items:center;gap:9px;padding:7px 0}
+.rank-no{
+  width:19px;height:19px;border-radius:6px;flex:none;display:grid;place-items:center;
+  font-size:11px;font-weight:700;color:var(--text-3);background:#f2f4f8;
+}
+.rank-no.top1{background:linear-gradient(135deg,#ffcf5c,#f5a623);color:#fff}
+.rank-no.top2{background:linear-gradient(135deg,#cfd8e3,#a9b6c6);color:#fff}
+.rank-no.top3{background:linear-gradient(135deg,#f0b98a,#d98d4e);color:#fff}
+.rank-name{font-size:13.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-val{margin-left:auto;font-size:13.5px;font-weight:650;letter-spacing:-.1px}
+
+/* 学习动态 */
+.feed{display:flex;flex-direction:column;gap:10px}
+.feed-item{display:flex;align-items:center;gap:10px}
+.feed-thumb{
+  width:52px;height:38px;border-radius:8px;flex:none;box-shadow:var(--ring);
+  background:linear-gradient(135deg,#6b4fe0,#a86bf2);
+}
+.feed-thumb.t2{background:linear-gradient(135deg,#f0b23c,#f7d489)}
+.feed-thumb.t3{background:linear-gradient(135deg,#3fb6a8,#5ec9a8)}
+.feed-body{min-width:0;font-size:12.5px;line-height:1.5}
+.feed-body b{font-weight:600}
+.feed-body .t{color:var(--text-3);font-size:11.5px}
+.feed-course{
+  color:var(--text-2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+/* ============ 页脚 ============ */
+.footer{
+  margin:26px 0 34px;text-align:center;font-size:12px;color:#a8b0bb;line-height:1.9;
+}
+.footer a{color:#8d96a3}
+@media (hover:hover){ .footer a:hover{color:var(--primary)} }
+
+/* ============ 响应式 ============ */
+@media (max-width:1080px){
+  .search{width:180px}
+  .bottom{grid-template-columns:1fr 1fr}
+}
+@media (max-width:960px){
+  .course-grid{grid-template-columns:repeat(2,1fr)}
+  /* 两列时封面拉宽，避免 16:9 在宽卡片上过高 */
+  .cover{aspect-ratio:21/9}
+}
+@media (max-width:720px){
+  .wrap{padding:0 14px}
+  .topbar-inner{gap:14px}
+  .nav,.search{display:none}
+  .section{padding:16px 14px 18px}
+  .task{grid-template-columns:auto 1fr;row-gap:10px}
+  .task-right{grid-column:1 / -1;justify-content:space-between}
+  .progress{flex:1;width:auto}
+}
+@media (max-width:640px){
+  .course-grid{grid-template-columns:1fr}
+  .bottom{grid-template-columns:1fr}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<!-- 图标精灵 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-mega" viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 001 1h2l4 3V6L7 9H5a1 1 0 00-1 1z"/><path d="M16 9a4 4 0 010 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.4 3.1-5.5 7-5.5s7 2.1 7 5.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5l10 6.5-10 6.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-like" viewBox="0 0 24 24"><path d="M7 20V9l4.5-5a2 2 0 013.6 1.6L14 9h4.2a2 2 0 011.9 2.5l-1.5 6a2 2 0 01-1.9 1.5H7z"/><path d="M3 9h4v11H3z"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M20 12a7.5 7.5 0 01-11 6.6L4 20l1.4-4.3A7.5 7.5 0 1120 12z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2 2 0 016 3.5h13v17H6a2 2 0 00-2 2z"/><path d="M4 5.5v14"/></symbol>
+  <symbol id="i-exam" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></symbol>
+  <symbol id="i-project" viewBox="0 0 24 24"><path d="M3.5 7.5A2 2 0 015.5 5.5h3.2l1.8 2h7A2 2 0 0119.5 9.5v8a2 2 0 01-2 2h-12a2 2 0 01-2-2z"/></symbol>
+  <symbol id="i-task" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l2.5 2.5L16 9.5"/></symbol>
+  <symbol id="i-assess" viewBox="0 0 24 24"><path d="M4 19V9M9.5 19V5M15 19v-6M20.5 19v-9"/></symbol>
+  <symbol id="i-survey" viewBox="0 0 24 24"><path d="M6 3.5h12a1.5 1.5 0 011.5 1.5v14a1.5 1.5 0 01-1.5 1.5H6A1.5 1.5 0 014.5 19V5A1.5 1.5 0 016 3.5z"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h3.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 10-2.6 5.9"/><path d="M20 6.5V12h-5.2"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5L6 5.5h12l2.5 8v5a1.5 1.5 0 01-1.5 1.5H5a1.5 1.5 0 01-1.5-1.5z"/><path d="M3.5 13.5h4l1 2.5h7l1-2.5h4"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#">
+      <span class="brand-mark">N</span>
+      <span>学习平台</span>
+      <small>NARWAL</small>
+    </a>
+
+    <nav class="nav">
+      <a class="on" href="#">首页</a>
+      <a href="#">知识库</a>
+      <a href="#">社区</a>
+      <a href="#">个人中心</a>
+    </nav>
+
+    <div class="top-actions">
+      <label class="search">
+        <svg class="ico ico-14"><use href="#i-search"/></svg>
+        <input id="q" type="search" placeholder="搜索课程、任务、讲师">
+        <kbd>Ctrl K</kbd>
+      </label>
+      <a class="btn-admin" href="#">
+        <svg class="ico ico-14"><use href="#i-grid"/></svg>
+        管理端
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 公告 -->
+  <section class="card banner">
+    <span class="banner-icon"><svg class="ico ico-14"><use href="#i-mega"/></svg></span>
+    <div class="banner-text">
+      <b>2026 年度信息安全专项培训</b> 已开放：全员必修，12 月 31 日截止，未完成将影响账号权限复核
+    </div>
+    <a class="more" href="#">全部 <svg class="ico ico-14"><use href="#i-chev"/></svg></a>
+  </section>
+
+  <!-- 课程 -->
+  <section class="card section">
+    <div class="section-head">
+      <h2 class="section-title">课程</h2>
+      <a class="more" href="#">全部 <svg class="ico ico-14"><use href="#i-chev"/></svg></a>
+    </div>
+
+    <div class="course-grid">
+      <article class="course">
+        <div class="cover cover-1">
+          <span class="cover-tag">原创课</span>
+          <p class="cover-title">洗地机上门服务标准作业</p>
+          <span class="cover-play"><svg class="ico" style="width:10px;height:10px"><use href="#i-play"/></svg> 12 节 · 86 分钟</span>
+        </div>
+        <div class="course-body">
+          <h3 class="course-title">洗地机上门服务标准作业（含异常处理）</h3>
+          <div class="course-meta">
+            <svg class="ico"><use href="#i-user"/></svg> 梁源愿<span class="sep"></span>12 节 · 86 分钟
+          </div>
+          <div class="course-foot">
+            <span class="stat num"><svg class="ico"><use href="#i-eye"/></svg> 1,284</span>
+            <span class="stat num"><svg class="ico"><use href="#i-like"/></svg> 96</span>
+            <span class="stat num"><svg class="ico"><use href="#i-comment"/></svg> 12</span>
+            <span class="rate num"><svg class="ico"><use href="#i-star"/></svg> 4.9</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="course">
+        <div class="cover cover-2">
+          <span class="cover-tag">原创课</span>
+          <p class="cover-title">客服 BPO 上岗认证 · 话术与工单规范</p>
+          <span class="cover-play"><svg class="ico" style="width:10px;height:10px"><use href="#i-play"/></svg> 9 节 · 64 分钟</span>
+        </div>
+        <div class="course-body">
+          <h3 class="course-title">客服 BPO 上岗认证：话术与工单规范</h3>
+          <div class="course-meta">
+            <svg class="ico"><use href="#i-user"/></svg> 金玥<span class="sep"></span>9 节 · 64 分钟
+          </div>
+          <div class="course-foot">
+            <span class="stat num"><svg class="ico"><use href="#i-eye"/></svg> 642</span>
+            <span class="stat num"><svg class="ico"><use href="#i-like"/></svg> 51</span>
+            <span class="stat num"><svg class="ico"><use href="#i-comment"/></svg> 8</span>
+            <span class="rate num"><svg class="ico"><use href="#i-star"/></svg> 4.7</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="course">
+        <div class="cover cover-3">
+          <span class="cover-tag">原创课</span>
+          <p class="cover-title">新员工入职第一课：文化与制度</p>
+          <span class="cover-play"><svg class="ico" style="width:10px;height:10px"><use href="#i-play"/></svg> 15 节 · 102 分钟</span>
+        </div>
+        <div class="course-body">
+          <h3 class="course-title">新员工入职第一课：文化与制度</h3>
+          <div class="course-meta">
+            <svg class="ico"><use href="#i-user"/></svg> 符利璇<span class="sep"></span>15 节 · 102 分钟
+          </div>
+          <div class="course-foot">
+            <span class="stat num"><svg class="ico"><use href="#i-eye"/></svg> 2,315</span>
+            <span class="stat num"><svg class="ico"><use href="#i-like"/></svg> 208</span>
+            <span class="stat num"><svg class="ico"><use href="#i-comment"/></svg> 34</span>
+            <span class="rate num"><svg class="ico"><use href="#i-star"/></svg> 4.8</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="course">
+        <div class="cover cover-4">
+          <span class="cover-tag">原创课</span>
+          <p class="cover-title">信息安全意识必修课（2026 版）</p>
+          <span class="cover-play"><svg class="ico" style="width:10px;height:10px"><use href="#i-play"/></svg> 7 节 · 45 分钟</span>
+        </div>
+        <div class="course-body">
+          <h3 class="course-title">信息安全意识必修课（2026 版）</h3>
+          <div class="course-meta">
+            <svg class="ico"><use href="#i-user"/></svg> 梁侃<span class="sep"></span>7 节 · 45 分钟
+          </div>
+          <div class="course-foot">
+            <span class="stat num"><svg class="ico"><use href="#i-eye"/></svg> 3,907</span>
+            <span class="stat num"><svg class="ico"><use href="#i-like"/></svg> 156</span>
+            <span class="stat num"><svg class="ico"><use href="#i-comment"/></svg> 21</span>
+            <span class="rate num"><svg class="ico"><use href="#i-star"/></svg> 4.6</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 我的任务 -->
+  <section class="card section">
+    <div class="section-head" style="margin-bottom:12px">
+      <div class="tabs" role="tablist" id="taskTabs">
+        <button class="tab on" role="tab" data-tab="latest">
+          <svg class="ico"><use href="#i-clock"/></svg>最新
+        </button>
+        <button class="tab" role="tab" data-tab="exam">
+          <svg class="ico"><use href="#i-exam"/></svg>考试<span class="tab-count num">2</span>
+        </button>
+        <button class="tab" role="tab" data-tab="project">
+          <svg class="ico"><use href="#i-project"/></svg>学习项目
+        </button>
+        <button class="tab" role="tab" data-tab="study">
+          <svg class="ico"><use href="#i-book"/></svg>学习任务
+        </button>
+        <button class="tab" role="tab" data-tab="assess">
+          <svg class="ico"><use href="#i-assess"/></svg>评估
+        </button>
+        <button class="tab" role="tab" data-tab="survey">
+          <svg class="ico"><use href="#i-survey"/></svg>调研
+        </button>
+      </div>
+      <a class="more" href="#">全部 <svg class="ico ico-14"><use href="#i-chev"/></svg></a>
+    </div>
+
+    <div class="task-list" id="taskList"></div>
+  </section>
+
+  <!-- 底部四栏 -->
+  <div class="bottom">
+    <!-- 讲师 -->
+    <section class="card panel">
+      <div class="panel-head">
+        <h2 class="panel-title">讲师</h2>
+        <a class="more" href="#">全部 <svg class="ico ico-14"><use href="#i-chev"/></svg></a>
+      </div>
+      <div class="teacher">
+        <span class="avatar av-1">梁</span>
+        <div>
+          <div class="teacher-name">梁源愿</div>
+          <div class="teacher-sub">履约中心 · 服务标准</div>
+        </div>
+        <div class="teacher-right"><b class="num">6</b>门</div>
+      </div>
+      <div class="teacher">
+        <span class="avatar av-2">金</span>
+        <div>
+          <div class="teacher-name">金玥</div>
+          <div class="teacher-sub">国内战区 · 客服运营</div>
+        </div>
+        <div class="teacher-right"><b class="num">4</b>门</div>
+      </div>
+      <div class="teacher">
+        <span class="avatar av-3">符</span>
+        <div>
+          <div class="teacher-name">符利璇</div>
+          <div class="teacher-sub">人力行政中心 · 新人培养</div>
+        </div>
+        <div class="teacher-right"><b class="num">9</b>门</div>
+      </div>
+    </section>
+
+    <!-- 学分排行 -->
+    <section class="card panel">
+      <div class="panel-head">
+        <h2 class="panel-title">学分排行</h2>
+        <a class="more" href="#">全部 <svg class="ico ico-14"><use href="#i-chev"/></svg></a>
+      </div>
+      <div class="mine">
+        <div class="mine-item">
+          <span class="mine-label">我的学分</span>
+          <span class="mine-value num">0</span>
+        </div>
+        <span class="mine-sep"></span>
+        <div class="mine-item">
+          <span class="mine-label">排名</span>
+          <span class="mine-value muted">未上榜</span>
+        </div>
+      </div>
+      <div class="rank">
+        <span class="rank-no top1">1</span>
+        <span class="rank-name">郑策</span>
+        <span class="rank-val num">5,932</span>
+      </div>
+      <div class="rank">
+        <span class="rank-no top2">2</span>
+        <span class="rank-name">吴改菊</span>
+        <span class="rank-val num">4,318</span>
+      </div>
+      <div class="rank">
+        <span class="rank-no top3">3</span>
+        <span class="rank-name">王思慧</span>
+        <span class="rank-val num">3,905</span>
+      </div>
+    </section>
+
+    <!-- 积分排行 -->
+    <section class="card panel">
+      <div class="panel-head">
+        <h2 class="panel-title">积分排行</h2>
+        <a class="more" href="#">全部 <svg class="ico ico-14"><use href="#i-chev"/></svg></a>
+      </div>
+      <div class="mine">
+        <div class="mine-item">
+          <span class="mine-label">我的积分</span>
+          <span class="mine-value num">20</span>
+        </div>
+        <span class="mine-sep"></span>
+        <div class="mine-item">
+          <span class="mine-label">排名</span>
+          <span class="mine-value muted">未上榜</span>
+        </div>
+      </div>
+      <div class="rank">
+        <span class="rank-no top1">1</span>
+        <span class="rank-name">郑策</span>
+        <span class="rank-val num">28,866</span>
+      </div>
+      <div class="rank">
+        <span class="rank-no top2">2</span>
+        <span class="rank-name">符利璇</span>
+        <span class="rank-val num">19,204</span>
+      </div>
+      <div class="rank">
+        <span class="rank-no top3">3</span>
+        <span class="rank-name">梁源愿</span>
+        <span class="rank-val num">15,733</span>
+      </div>
+    </section>
+
+    <!-- 学习动态 -->
+    <section class="card panel">
+      <div class="panel-head">
+        <h2 class="panel-title">学习动态</h2>
+        <button class="icon-btn" id="refreshFeed">
+          <svg class="ico ico-14"><use href="#i-refresh"/></svg>换一换
+        </button>
+      </div>
+      <div class="feed" id="feed"></div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    学习平台 · 酷学院自研替代项目　|　<a href="#">操作手册</a>　<a href="#">帮助中心</a>　<a href="#">意见反馈</a><br>
+    内部系统，仅限授权人员使用
+  </footer>
+</main>
+
+<script>
+/* ============ 任务数据（对齐需求文档 BR-02 / BR-04 状态定义） ============ */
+const TASKS = {
+  latest: [
+    {
+      kind: 'k-study', icon: 'i-book',
+      title: '信息安全意识必修课（2026 版）',
+      type: '内容学习 + 线上考试',
+      deadline: '12-31 截止', deadlineCls: '',
+      state: 'doing', stateText: '进行中',
+      progress: 62, action: '继续学习', primary: true
+    },
+    {
+      kind: 'k-study', icon: 'i-book',
+      title: '洗地机上门服务标准作业',
+      type: '仅内容学习',
+      deadline: '12-20 截止', deadlineCls: '',
+      state: 'todo', stateText: '待开始',
+      progress: 0, action: '开始学习', primary: true
+    },
+    {
+      kind: 'k-exam', icon: 'i-exam',
+      title: '客服 BPO 上岗认证考试',
+      type: '仅线上考试',
+      deadline: '12-15 截止', deadlineCls: '',
+      state: 'done', stateText: '已完成',
+      score: 86, action: '查看成绩', primary: false
+    },
+    {
+      kind: 'k-project', icon: 'i-project',
+      title: '新人入职培训 · 第 12 期',
+      type: '学习项目（3 个任务）',
+      deadline: '已逾期 6 天', deadlineCls: 'danger',
+      state: 'over', stateText: '已逾期',
+      progress: 45, action: '继续学习', primary: false
+    }
+  ],
+  exam: [
+    {
+      kind: 'k-exam', icon: 'i-exam',
+      title: '信息安全意识考试（2026 年度）',
+      type: '限时 30 分钟 · 3 次机会',
+      deadline: '12-31 截止', deadlineCls: '',
+      state: 'todo', stateText: '待开始',
+      progress: 0, action: '进入考试', primary: true
+    },
+    {
+      kind: 'k-exam', icon: 'i-exam',
+      title: '客服 BPO 上岗认证考试',
+      type: '已用 1 次机会',
+      deadline: '12-15 截止', deadlineCls: '',
+      state: 'done', stateText: '已通过',
+      score: 86, action: '查看成绩', primary: false
+    }
+  ],
+  project: [
+    {
+      kind: 'k-project', icon: 'i-project',
+      title: '新人入职培训 · 第 12 期',
+      type: '3 个任务 · 已完成 1 个',
+      deadline: '已逾期 6 天', deadlineCls: 'danger',
+      state: 'over', stateText: '已逾期',
+      progress: 45, action: '继续学习', primary: false
+    },
+    {
+      kind: 'k-project', icon: 'i-project',
+      title: '履约服务能力认证 · 2026 Q4',
+      type: '2 个任务 · 内容学习 + 实操提交',
+      deadline: '01-15 截止', deadlineCls: '',
+      state: 'doing', stateText: '进行中',
+      progress: 30, action: '继续学习', primary: true
+    }
+  ],
+  study: [
+    {
+      kind: 'k-study', icon: 'i-book',
+      title: '洗地机上门服务标准作业',
+      type: '仅内容学习',
+      deadline: '12-20 截止', deadlineCls: '',
+      state: 'todo', stateText: '待开始',
+      progress: 0, action: '开始学习', primary: true
+    }
+  ],
+  assess: [],
+  survey: []
+};
+
+const EMPTY_TEXT = {
+  assess: '暂无评估任务，管理员发布后会出现在这里',
+  survey: '暂无调研任务，可在管理后台的「培训」模块发布任务',
+  default: '暂无内容，可在管理后台的「培训」模块发布任务'
+};
+
+/* ============ 渲染任务列表 ============ */
+const listEl = document.getElementById('taskList');
+
+function renderTasks(key) {
+  const items = TASKS[key] || [];
+
+  if (!items.length) {
+    listEl.innerHTML = `
+      <div class="empty">
+        <svg class="empty-art" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+          <rect x="16" y="34" width="64" height="42" rx="8" stroke="#d7dee8" stroke-width="2"/>
+          <path d="M16 46h20l5 8h14l5-8h20" stroke="#d7dee8" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="34" y="14" width="28" height="20" rx="5" stroke="#e3e8ef" stroke-width="2"/>
+          <circle cx="48" cy="24" r="4" stroke="#e3e8ef" stroke-width="2"/>
+        </svg>
+        <div>${EMPTY_TEXT[key] || EMPTY_TEXT.default}</div>
+        <a href="#">去创建</a>
+      </div>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map(t => {
+    let right = '';
+    if (typeof t.score === 'number') {
+      right = `<span class="score num">${t.score}<small>分</small></span>`;
+    } else {
+      right = `<div class="progress">
+          <div class="progress-bar"><i style="width:${t.progress}%"></i></div>
+          <div class="progress-text num">${t.progress}%</div>
+        </div>`;
+    }
+    const btn = t.primary
+      ? `<button class="btn-go">${t.action}<svg class="ico ico-14"><use href="#i-chev"/></svg></button>`
+      : `<button class="btn-ghost">${t.action}</button>`;
+
+    return `
+      <div class="task">
+        <span class="task-icon ${t.kind}"><svg class="ico"><use href="#${t.icon}"/></svg></span>
+        <div class="task-main">
+          <h3 class="task-title">${t.title}</h3>
+          <div class="task-sub">
+            <span>${t.type}</span>
+            <span class="dot"></span>
+            <span class="${t.deadlineCls}">${t.deadline}</span>
+            <span class="badge b-${t.state}">${t.stateText}</span>
+          </div>
+        </div>
+        <div class="task-right">
+          ${right}
+          ${btn}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ============ Tab 切换 ============ */
+const tabs = [...document.querySelectorAll('#taskTabs .tab')];
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderTasks(tab.dataset.tab);
+  });
+});
+// 支持 ?tab=exam 直接定位某个页签（便于分享与截图）
+const initTab = new URLSearchParams(location.search).get('tab');
+const initBtn = initTab ? tabs.find(t => t.dataset.tab === initTab) : null;
+if (initBtn) initBtn.click();
+else renderTasks('latest');
+
+/* ============ 学习动态：换一换 ============ */
+const FEEDS = [
+  [
+    { who: '吴改菊', time: '14:48', text: '学完了', course: '云鲸 F1 销售案例分享', thumb: '' },
+    { who: '郑策', time: '13:02', text: '通过考试', course: '信息安全意识考试（2026 年度）', thumb: 't2' },
+    { who: '王思慧', time: '11:35', text: '开始学习', course: '线下代理商产品知识速成', thumb: 't3' }
+  ],
+  [
+    { who: '金玥', time: '16:20', text: '学完了', course: '客服 BPO 上岗认证：服务话术', thumb: 't3' },
+    { who: '梁源愿', time: '15:41', text: '发布了课程', course: '洗地机上门服务标准作业', thumb: '' },
+    { who: '符利璇', time: '10:08', text: '完成了任务', course: '新人入职培训 · 第 12 期', thumb: 't2' }
+  ],
+  [
+    { who: '周婷', time: '17:05', text: '开始学习', course: '通用锦囊第 02 期：如何进行工作汇报', thumb: 't2' },
+    { who: '梁侃', time: '09:52', text: '更新了课程', course: '信息安全意识必修课（2026 版）', thumb: '' },
+    { who: '吴改菊', time: '昨天', text: '获得证书', course: '履约服务能力认证 · 2026 Q3', thumb: 't3' }
+  ]
+];
+
+const feedEl = document.getElementById('feed');
+let feedIdx = 0;
+
+function renderFeed() {
+  feedEl.innerHTML = FEEDS[feedIdx].map(f => `
+    <div class="feed-item">
+      <div class="feed-thumb ${f.thumb}"></div>
+      <div class="feed-body">
+        <div><b>${f.who}</b> <span class="t num">${f.time}</span> ${f.text}</div>
+        <div class="feed-course">${f.course}</div>
+      </div>
+    </div>`).join('');
+}
+renderFeed();
+
+document.getElementById('refreshFeed').addEventListener('click', () => {
+  feedIdx = (feedIdx + 1) % FEEDS.length;
+  renderFeed();
+});
+
+/* ============ Ctrl/Cmd + K 聚焦搜索 ============ */
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    document.getElementById('q').focus();
+  }
+});
+</script>
+</body>
+</html>
