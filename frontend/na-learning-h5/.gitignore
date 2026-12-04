@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.local
+.env.local
+.DS_Store
+
+# 围栏禁止的锁文件
+package-lock.json
+yarn.lock
