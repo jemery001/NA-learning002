@@ -24,16 +24,23 @@ build/
 *.log
 logs/
 /data/
+backend/data/
 tmp/
+# E2E 截图（本地取证，不入库）
+frontend/*/shots/
 
 # ---- 本地覆盖配置（含密钥，勿提交）----
 application-local.yml
 application-prod.yml
 .env
-.env.*
+.env.local
+.env.*.local
 
 # ---- 工具本地状态 ----
 .workbuddynarwal/
+
+# ---- 测试素材（本地大文件，不入库）----
+测试资源文件/
 
 # ---- 系统文件 ----
 .DS_Store
