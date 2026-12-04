@@ -12,6 +12,12 @@ public interface ContentQueryService {
 
     CourseOutline outline(Long courseVersionId);
 
+    /** 取用于出题的文本素材：课程内容项正文 + 资源标题 */
+    List<ContentText> contentTexts(Long courseId, List<Long> assetIds);
+
+    record ContentText(Long assetId, String title, String category, String text) {
+    }
+
     record OutlineItem(Long itemId, String title, int durationSec, boolean required, Long assetId, String itemType) {
     }
 

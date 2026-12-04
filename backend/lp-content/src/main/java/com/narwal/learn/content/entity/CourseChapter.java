@@ -13,5 +13,6 @@ public class CourseChapter {
     private Long courseVersionId;
     private Long parentId;
     private String title;
+    private String description;
     private Integer sortNo;
 }

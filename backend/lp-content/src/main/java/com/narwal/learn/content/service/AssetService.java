@@ -97,6 +97,37 @@ public class AssetService {
         return asset;
     }
 
+    /**
+     * 真实文件上传（本地存储版）：应用侧落盘后直接置 READY。
+     * 生产替换为「客户端直传对象存储 + 回调 complete」，接口形态不变。
+     */
+    public ResAsset uploadFile(String title, String type, Integer durationSec, String fileName, byte[] content) {
+        if (content == null || content.length == 0) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "文件内容为空");
+        }
+        if (content.length > 200L * 1024 * 1024) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "单文件不能超过 200MB");
+        }
+        String safeName = fileName == null ? "file" : fileName.replaceAll("[\\\\/:*?\"<>|]", "_");
+        String objectKey = "assets/%d/%s/%s".formatted(TenantContext.get(), Ulid.next(), safeName);
+        storageService.store(objectKey, content);
+
+        ResAsset asset = new ResAsset();
+        asset.setTenantId(TenantContext.get());
+        asset.setTitle(title == null || title.isBlank() ? safeName : title);
+        asset.setType(type == null ? "VIDEO" : type);
+        asset.setDurationSec(durationSec == null ? 0 : durationSec);
+        asset.setSizeBytes((long) content.length);
+        asset.setObjectKey(objectKey);
+        asset.setStatus("READY");
+        asset.setPlayUrlTemplate("/api/v1/assets/{id}/play-token");
+        asset.setCreatedBy(UserContext.get() == null ? null : UserContext.get().accountId());
+        asset.setCreatedAt(LocalDateTime.now());
+        asset.setUpdatedAt(LocalDateTime.now());
+        assetMapper.insert(asset);
+        return asset;
+    }
+
     /** 播放地址签名：有效期默认 2 小时，绑定用户（FR-RES-07） */
     public PlayToken playToken(Long assetId) {
         ResAsset asset = assetMapper.selectById(assetId);

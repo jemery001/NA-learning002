@@ -15,9 +15,15 @@ spring:
   sql:
     init:
       mode: always
+      # Windows 默认 GBK，必须显式指定，否则 data.sql 中文入库即乱码
+      encoding: UTF-8
       schema-locations: classpath:db/schema.sql
       data-locations: classpath:db/data.sql
       continue-on-error: false
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 210MB
   h2:
     console:
       enabled: true
@@ -52,6 +58,7 @@ learn:
   storage:
     base-url: http://localhost:8080/files
     secret: local-storage-secret
+    local-dir: ./data/files
     play-token-ttl: 2h
   jwt:
     secret: narwal-learn-platform-dev-secret-key-please-override

@@ -381,6 +381,97 @@ public class TaskService implements AssignmentQueryService {
         return changed;
     }
 
+    /** 已发布范围回显：取该课程最近一次发布的「仅学习」任务 */
+    public PublishScope publishScope(Long courseId) {
+        Task task = taskMapper.selectOne(Wrappers.<Task>lambdaQuery()
+                .eq(Task::getCourseId, courseId)
+                .eq(Task::getTaskForm, "STUDY")
+                .orderByDesc(Task::getId)
+                .last("limit 1"));
+        if (task == null) {
+            return null;
+        }
+        List<TaskTarget> targets = targetMapper.selectList(Wrappers.<TaskTarget>lambdaQuery()
+                .eq(TaskTarget::getTaskId, task.getId()));
+        List<Long> deptIds = targets.stream().filter(target -> "DEPT".equals(target.getTargetType()))
+                .map(TaskTarget::getTargetId).toList();
+        List<Long> userIds = targets.stream().filter(target -> "USER".equals(target.getTargetType()))
+                .map(TaskTarget::getTargetId).toList();
+        return new PublishScope(task.getId(), task.getName(), task.getDeadlineAt(), deptIds, userIds);
+    }
+
+    /** 变更发布范围：重写对象 + 补发新增人员 + 移除不再覆盖的人（保留历史数据，状态置 REMOVED） */
+    @Transactional
+    public ScopeUpdateResult updateScope(Long taskId, Long courseId, String name, LocalDateTime deadlineAt,
+                                         List<TargetDto> targets) {
+        Task task = requireTask(taskId);
+        if (courseId != null && !courseId.equals(task.getCourseId())) {
+            throw new BizException(ErrorCode.STATE_CONFLICT, "任务与学习项目不匹配");
+        }
+        LocalDateTime deadline = deadlineAt == null ? task.getDeadlineAt() : deadlineAt;
+
+        Task update = new Task();
+        update.setId(taskId);
+        update.setName(name == null || name.isBlank() ? task.getName() : name);
+        update.setDeadlineAt(deadline);
+        update.setUpdatedAt(LocalDateTime.now());
+        taskMapper.updateById(update);
+        assignmentMapper.update(null, Wrappers.<TaskAssignment>lambdaUpdate()
+                .eq(TaskAssignment::getTaskId, taskId)
+                .set(TaskAssignment::getDeadlineAt, deadline)
+                .set(TaskAssignment::getUpdatedAt, LocalDateTime.now()));
+
+        targetMapper.delete(Wrappers.<TaskTarget>lambdaQuery().eq(TaskTarget::getTaskId, taskId));
+        Set<Long> desired = new LinkedHashSet<>();
+        if (targets != null) {
+            for (TargetDto dto : targets) {
+                TaskTarget entity = new TaskTarget();
+                entity.setTenantId(TenantContext.get());
+                entity.setTaskId(taskId);
+                entity.setTargetType(dto.type());
+                entity.setTargetId(dto.id());
+                targetMapper.insert(entity);
+                desired.addAll(orgQueryService.expandUserIds(dto.type(), dto.id()));
+            }
+        }
+
+        Task fresh = taskMapper.selectById(taskId);
+        int added = insertAssignments(fresh, desired, deadline);
+
+        int removed = 0;
+        List<TaskAssignment> existing = assignmentMapper.selectList(Wrappers.<TaskAssignment>lambdaQuery()
+                .eq(TaskAssignment::getTaskId, taskId));
+        for (TaskAssignment assignment : existing) {
+            if (!desired.contains(assignment.getAccountId()) && !"REMOVED".equals(assignment.getState())) {
+                TaskAssignment mark = new TaskAssignment();
+                mark.setId(assignment.getId());
+                mark.setState("REMOVED");
+                mark.setUpdatedAt(LocalDateTime.now());
+                assignmentMapper.updateById(mark);
+                removed++;
+            }
+        }
+
+        Long aliveCount = assignmentMapper.selectCount(Wrappers.<TaskAssignment>lambdaQuery()
+                .eq(TaskAssignment::getTaskId, taskId)
+                .ne(TaskAssignment::getState, "REMOVED"));
+        int total = aliveCount == null ? 0 : aliveCount.intValue();
+        Task countUpdate = new Task();
+        countUpdate.setId(taskId);
+        countUpdate.setTotalCount(total);
+        taskMapper.updateById(countUpdate);
+
+        log.info("task scope updated taskId={} added={} removed={} total={}", taskId, added, removed, total);
+        return new ScopeUpdateResult(added, removed, total);
+    }
+
+    public record PublishScope(Long taskId, String name, LocalDateTime deadlineAt,
+                               List<Long> deptIds, List<Long> userIds) {
+    }
+
+    public record ScopeUpdateResult(int added, int removed, int total) {
+    }
+
     private Set<Long> resolveTargets(Long taskId) {
         List<TaskTarget> targets = targetMapper.selectList(
                 Wrappers.<TaskTarget>lambdaQuery().eq(TaskTarget::getTaskId, taskId));

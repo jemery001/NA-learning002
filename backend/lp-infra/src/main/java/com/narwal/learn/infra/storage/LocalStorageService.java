@@ -5,7 +5,11 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.Base64;
@@ -20,11 +24,33 @@ public class LocalStorageService implements StorageService {
 
     private final String baseUrl;
     private final String secret;
+    private final Path root;
 
     public LocalStorageService(@Value("${learn.storage.base-url:http://localhost:8080/files}") String baseUrl,
-                               @Value("${learn.storage.secret:local-storage-secret}") String secret) {
+                               @Value("${learn.storage.secret:local-storage-secret}") String secret,
+                               @Value("${learn.storage.local-dir:./data/files}") String localDir) {
         this.baseUrl = baseUrl;
         this.secret = secret;
+        this.root = Paths.get(localDir).toAbsolutePath().normalize();
+    }
+
+    /** 本地存储根目录（资源处理器按此目录对外暴露 /files/**） */
+    public Path root() {
+        return root;
+    }
+
+    @Override
+    public void store(String objectKey, byte[] content) {
+        try {
+            Path target = root.resolve(objectKey).normalize();
+            if (!target.startsWith(root)) {
+                throw new IllegalArgumentException("非法的 objectKey：" + objectKey);
+            }
+            Files.createDirectories(target.getParent());
+            Files.write(target, content);
+        } catch (IOException e) {
+            throw new IllegalStateException("写入文件失败：" + objectKey, e);
+        }
     }
 
     @Override

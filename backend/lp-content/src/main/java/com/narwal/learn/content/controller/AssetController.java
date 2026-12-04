@@ -6,7 +6,11 @@ import com.narwal.learn.common.api.Result;
 import com.narwal.learn.common.security.RequirePerm;
 import com.narwal.learn.content.entity.ResAsset;
 import com.narwal.learn.content.service.AssetService;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 /** 资源库接口（方案设计 6.2）。 */
 @RestController
@@ -30,6 +34,17 @@ public class AssetController {
     public Result<ResAsset> completeUpload(@RequestBody UploadCompleteRequest request) {
         return Result.ok(assetService.completeUpload(request.uploadId(), request.title(), request.type(),
                 request.durationSec(), request.sizeBytes(), request.coverUrl()));
+    }
+
+    /** 真实文件上传（multipart），本地存储落盘后立即可播 */
+    @PostMapping(value = "/upload/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @RequirePerm("asset:manage")
+    public Result<ResAsset> uploadFile(@RequestPart("file") MultipartFile file,
+                                       @RequestParam String title,
+                                       @RequestParam(required = false) String type,
+                                       @RequestParam(required = false) Integer durationSec) throws IOException {
+        return Result.ok(assetService.uploadFile(title, type, durationSec,
+                file.getOriginalFilename(), file.getBytes()));
     }
 
     @GetMapping

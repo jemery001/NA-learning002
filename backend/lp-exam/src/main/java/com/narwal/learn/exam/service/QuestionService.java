@@ -8,6 +8,8 @@ import com.narwal.learn.common.exception.BizException;
 import com.narwal.learn.common.tenant.TenantContext;
 import com.narwal.learn.exam.entity.Question;
 import com.narwal.learn.exam.entity.QuestionOption;
+import com.narwal.learn.exam.entity.PaperQuestion;
+import com.narwal.learn.exam.mapper.PaperQuestionMapper;
 import com.narwal.learn.exam.mapper.QuestionMapper;
 import com.narwal.learn.exam.mapper.QuestionOptionMapper;
 import org.springframework.stereotype.Service;
@@ -27,10 +29,13 @@ public class QuestionService {
 
     private final QuestionMapper questionMapper;
     private final QuestionOptionMapper optionMapper;
+    private final PaperQuestionMapper paperQuestionMapper;
 
-    public QuestionService(QuestionMapper questionMapper, QuestionOptionMapper optionMapper) {
+    public QuestionService(QuestionMapper questionMapper, QuestionOptionMapper optionMapper,
+                           PaperQuestionMapper paperQuestionMapper) {
         this.questionMapper = questionMapper;
         this.optionMapper = optionMapper;
+        this.paperQuestionMapper = paperQuestionMapper;
     }
 
     public IPage<Question> page(Long bankId, String type, String keyword, long pageNum, long pageSize) {
@@ -92,6 +97,22 @@ public class QuestionService {
         List<QuestionOption> options = optionMapper.selectList(Wrappers.<QuestionOption>lambdaQuery()
                 .eq(QuestionOption::getQuestionId, id).orderByAsc(QuestionOption::getSortNo));
         return new QuestionDetail(question, options);
+    }
+
+    /** 删除题目：被试卷引用的题目禁止删除，避免组卷后断链 */
+    @Transactional
+    public void delete(Long questionId) {
+        Question question = questionMapper.selectById(questionId);
+        if (question == null) {
+            throw new BizException(ErrorCode.NOT_FOUND, "题目不存在");
+        }
+        Long used = paperQuestionMapper.selectCount(Wrappers.<PaperQuestion>lambdaQuery()
+                .eq(PaperQuestion::getQuestionId, questionId));
+        if (used != null && used > 0) {
+            throw new BizException(ErrorCode.STATE_CONFLICT, "该题目已被 %d 份试卷引用，不能删除".formatted(used));
+        }
+        optionMapper.delete(Wrappers.<QuestionOption>lambdaQuery().eq(QuestionOption::getQuestionId, questionId));
+        questionMapper.deleteById(questionId);
     }
 
     /** 批量导入（FR-QB-03）：逐行校验，失败行返回原因，不整体回滚 */

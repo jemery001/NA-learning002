@@ -13,4 +13,7 @@ public interface StorageService {
     String signedPlayUrl(String objectKey, Duration ttl, String userRef);
 
     boolean verifySignature(String objectKey, long expiresAt, String userRef, String signature);
+
+    /** 本地/对象存储写入（生产替换为直传后由客户端写入，这里用于应用侧落盘） */
+    void store(String objectKey, byte[] content);
 }

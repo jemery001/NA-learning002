@@ -94,6 +94,10 @@ CREATE TABLE IF NOT EXISTS course (
   title             VARCHAR(255) NOT NULL,
   category          VARCHAR(64)  NULL,
   status            VARCHAR(16)  NOT NULL DEFAULT 'DRAFT',
+  pass_mode         TINYINT      NOT NULL DEFAULT 0,
+  stage_unlock      TINYINT      NOT NULL DEFAULT 0,
+  display_style     VARCHAR(32)  NOT NULL DEFAULT 'LIST',
+  resource_category VARCHAR(64)  NULL,
   latest_version_id BIGINT       NULL,
   created_by        BIGINT       NULL,
   created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -118,6 +122,7 @@ CREATE TABLE IF NOT EXISTS course_chapter (
   course_version_id BIGINT NOT NULL,
   parent_id         BIGINT NULL,
   title             VARCHAR(255) NOT NULL,
+  description       VARCHAR(500) NULL,
   sort_no           INT NOT NULL DEFAULT 0
 );
 
@@ -152,6 +157,8 @@ CREATE TABLE IF NOT EXISTS question (
   score           DECIMAL(5,2) NOT NULL DEFAULT 0,
   analysis        TEXT NULL,
   status          VARCHAR(16) NOT NULL DEFAULT 'ACTIVE',
+  target_scope    VARCHAR(500) NULL,
+  source_assets   VARCHAR(500) NULL,
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

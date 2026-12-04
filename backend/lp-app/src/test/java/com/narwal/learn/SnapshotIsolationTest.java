@@ -123,10 +123,12 @@ class SnapshotIsolationTest {
         return created.path("data").path("id").asLong();
     }
 
+    /** 只取本用例下发的任务（其他用例也会给同一学员发任务） */
     private long firstAssignment(String token) throws Exception {
-        JsonNode myTasks = call(get("/api/v1/my/tasks"), token, null);
+        JsonNode myTasks = call(get("/api/v1/my/tasks?pageNum=1&pageSize=50"), token, null);
         for (JsonNode item : myTasks.path("data").path("list")) {
-            if ("NOT_STARTED".equals(item.path("state").asText())) {
+            if ("NOT_STARTED".equals(item.path("state").asText())
+                    && item.path("taskName").asText().startsWith("BR01-")) {
                 return item.path("assignmentId").asLong();
             }
         }

@@ -97,7 +97,20 @@ public class ExamService {
         attempt.setUserAgent(userAgent == null ? null : userAgent.substring(0, Math.min(500, userAgent.length())));
         attempt.setCreatedAt(LocalDateTime.now());
         attempt.setUpdatedAt(LocalDateTime.now());
-        attemptMapper.insert(attempt);
+        try {
+            attemptMapper.insert(attempt);
+        } catch (org.springframework.dao.DuplicateKeyException e) {
+            // 并发开考（双击 / 多端）兜底：复用已存在的进行中记录
+            ExamAttempt concurrent = attemptMapper.selectOne(Wrappers.<ExamAttempt>lambdaQuery()
+                    .eq(ExamAttempt::getAssignmentId, assignmentId)
+                    .eq(ExamAttempt::getStatus, "IN_PROGRESS")
+                    .orderByDesc(ExamAttempt::getId)
+                    .last("limit 1"));
+            if (concurrent != null) {
+                return toView(concurrent, paper);
+            }
+            throw e;
+        }
         assignmentQueryService.increaseAttemptCount(assignmentId);
         log.info("exam started attemptId={} assignmentId={} attemptNo={}", attempt.getId(), assignmentId,
                 attempt.getAttemptNo());

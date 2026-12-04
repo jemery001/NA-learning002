@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.narwal.learn.common.api.ErrorCode;
 import com.narwal.learn.common.exception.BizException;
+import com.narwal.learn.common.port.CoursePublishPort;
 import com.narwal.learn.common.security.UserContext;
 import com.narwal.learn.common.tenant.TenantContext;
 import com.narwal.learn.content.api.ContentQueryService;
@@ -18,11 +19,13 @@ import com.narwal.learn.content.mapper.CourseItemMapper;
 import com.narwal.learn.content.mapper.CourseMapper;
 import com.narwal.learn.content.mapper.CourseVersionMapper;
 import com.narwal.learn.content.mapper.ResAssetMapper;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -39,14 +42,17 @@ public class CourseService implements ContentQueryService {
     private final CourseChapterMapper chapterMapper;
     private final CourseItemMapper itemMapper;
     private final ResAssetMapper assetMapper;
+    private final CoursePublishPort coursePublishPort;
 
     public CourseService(CourseMapper courseMapper, CourseVersionMapper versionMapper,
-                         CourseChapterMapper chapterMapper, CourseItemMapper itemMapper, ResAssetMapper assetMapper) {
+                         CourseChapterMapper chapterMapper, CourseItemMapper itemMapper, ResAssetMapper assetMapper,
+                         @Lazy CoursePublishPort coursePublishPort) {
         this.courseMapper = courseMapper;
         this.versionMapper = versionMapper;
         this.chapterMapper = chapterMapper;
         this.itemMapper = itemMapper;
         this.assetMapper = assetMapper;
+        this.coursePublishPort = coursePublishPort;
     }
 
     public IPage<Course> page(String keyword, String status, long pageNum, long pageSize) {
@@ -60,19 +66,102 @@ public class CourseService implements ContentQueryService {
         Course course = requireCourse(courseId);
         CourseVersion latest = course.getLatestVersionId() == null ? null
                 : versionMapper.selectById(course.getLatestVersionId());
-        return new CourseDetail(course, latest);
+        List<ChapterDetail> chapters = new ArrayList<>();
+        if (latest != null) {
+            List<CourseChapter> chapterEntities = chapterMapper.selectList(Wrappers.<CourseChapter>lambdaQuery()
+                    .eq(CourseChapter::getCourseVersionId, latest.getId())
+                    .orderByAsc(CourseChapter::getSortNo));
+            List<CourseItem> items = itemMapper.selectList(Wrappers.<CourseItem>lambdaQuery()
+                    .eq(CourseItem::getCourseVersionId, latest.getId()));
+            Map<Long, List<CourseItem>> byChapter = items.stream()
+                    .filter(item -> item.getChapterId() != null)
+                    .collect(Collectors.groupingBy(CourseItem::getChapterId));
+            for (CourseChapter chapter : chapterEntities) {
+                List<ChapterItem> chapterItems = byChapter.getOrDefault(chapter.getId(), List.of()).stream()
+                        .sorted(Comparator.comparingInt(item -> item.getSortNo() == null ? 0 : item.getSortNo()))
+                        .map(item -> new ChapterItem(item.getId(), item.getTitle(), item.getAssetId(),
+                                item.getDurationSec(),
+                                item.getRequired() != null && item.getRequired() == 1,
+                                item.getContentHtml()))
+                        .toList();
+                chapters.add(new ChapterDetail(chapter.getId(), chapter.getTitle(), chapter.getDescription(),
+                        chapter.getSortNo(), chapterItems));
+            }
+        }
+        return new CourseDetail(course, latest, chapters);
     }
 
-    public record CourseDetail(Course course, CourseVersion latestVersion) {
+    /** 学员端课程目录：仅已发布课程（PC 首页「课程」区） */
+    public List<MyCourseView> listPublished() {
+        List<Course> courses = courseMapper.selectList(Wrappers.<Course>lambdaQuery()
+                .eq(Course::getStatus, "PUBLISHED")
+                .orderByDesc(Course::getId));
+        List<MyCourseView> views = new ArrayList<>();
+        for (Course course : courses) {
+            if (course.getLatestVersionId() == null) {
+                continue;
+            }
+            CourseVersion version = versionMapper.selectById(course.getLatestVersionId());
+            if (version == null) {
+                continue;
+            }
+            views.add(new MyCourseView(course.getId(), course.getTitle(), course.getCategory(),
+                    version.getId(), version.getItemCount(), version.getTotalMinutes(),
+                    (int) (course.getId() % 5)));
+        }
+        return views;
+    }
+
+    /** 学员端课程详情（含大纲），用于首页课程卡片预览 */
+    public MyCourseDetail publishedDetail(Long courseId) {
+        Course course = requireCourse(courseId);
+        if (!"PUBLISHED".equals(course.getStatus()) || course.getLatestVersionId() == null) {
+            throw new BizException(ErrorCode.CONTENT_OFFLINE, "课程未发布或已下架");
+        }
+        CourseVersion version = versionMapper.selectById(course.getLatestVersionId());
+        CourseOutline outline = outline(version.getId());
+        List<MyCourseItem> itemViews = outline.items().stream()
+                .map(item -> new MyCourseItem(item.itemId(), item.title(), item.itemType(),
+                        item.durationSec(), item.required()))
+                .toList();
+        return new MyCourseDetail(course.getId(), course.getTitle(), course.getCategory(),
+                version.getId(), version.getItemCount(), version.getTotalMinutes(), itemViews);
+    }
+
+    public record MyCourseView(Long id, String title, String category, Long versionId,
+                               int itemCount, int totalMinutes, int coverSeed) {
+    }
+
+    public record MyCourseItem(Long itemId, String title, String itemType, int durationSec, boolean required) {
+    }
+
+    public record MyCourseDetail(Long id, String title, String category, Long versionId,
+                                 int itemCount, int totalMinutes, List<MyCourseItem> items) {
+    }
+
+    public record ChapterItem(Long id, String title, Long assetId, Integer durationSec, Boolean required,
+                              String contentHtml) {
+    }
+
+    public record ChapterDetail(Long id, String title, String description, Integer sortNo,
+                                List<ChapterItem> items) {
+    }
+
+    public record CourseDetail(Course course, CourseVersion latestVersion, List<ChapterDetail> chapters) {
     }
 
     @Transactional
-    public Course create(String title, String category, List<ChapterDto> chapters) {
+    public Course create(String title, String category, Integer passMode, Integer stageUnlock,
+                         String displayStyle, String resourceCategory, List<ChapterDto> chapters) {
         Course course = new Course();
         course.setTenantId(TenantContext.get());
         course.setTitle(title);
         course.setCategory(category);
         course.setStatus("DRAFT");
+        course.setPassMode(passMode == null ? 0 : passMode);
+        course.setStageUnlock(stageUnlock == null ? 0 : stageUnlock);
+        course.setDisplayStyle(displayStyle == null ? "LIST" : displayStyle);
+        course.setResourceCategory(resourceCategory);
         course.setCreatedBy(currentAccountId());
         course.setCreatedAt(LocalDateTime.now());
         course.setUpdatedAt(LocalDateTime.now());
@@ -95,7 +184,9 @@ public class CourseService implements ContentQueryService {
      * 已发布版本内容不可修改（FR-CRS-04）。
      */
     @Transactional
-    public CourseVersion edit(Long courseId, String title, String category, List<ChapterDto> chapters) {
+    public CourseVersion edit(Long courseId, String title, String category, Integer passMode,
+                              Integer stageUnlock, String displayStyle, String resourceCategory,
+                              List<ChapterDto> chapters) {
         Course course = requireCourse(courseId);
         if ("OFFLINE".equals(course.getStatus())) {
             throw new BizException(ErrorCode.STATE_CONFLICT, "课程已下架，请先重新上架");
@@ -122,10 +213,68 @@ public class CourseService implements ContentQueryService {
         update.setId(courseId);
         update.setTitle(title);
         update.setCategory(category);
+        if (passMode != null) {
+            update.setPassMode(passMode);
+        }
+        if (stageUnlock != null) {
+            update.setStageUnlock(stageUnlock);
+        }
+        if (displayStyle != null) {
+            update.setDisplayStyle(displayStyle);
+        }
+        update.setResourceCategory(resourceCategory);
         update.setLatestVersionId(target.getId());
         update.setUpdatedAt(LocalDateTime.now());
         courseMapper.updateById(update);
         return target;
+    }
+
+    /**
+     * 发布并指定学员对象：组织（DEPT）或个人（USER）。
+     * 发布动作 + 任务下发在同一事务内，任一步失败整体回滚。
+     */
+    @Transactional
+    public PublishWithTargetsResult publishWithTargets(Long courseId, String projectName,
+                                                       LocalDateTime deadlineAt,
+                                                       List<CoursePublishPort.Target> targets,
+                                                       Long taskId) {
+        // 变更范围时项目可能已发布且没有新草稿，此时沿用当前发布版本
+        CourseVersion version = taskId != null ? publishOrCurrent(courseId) : publish(courseId);
+        LocalDateTime deadline = deadlineAt == null ? LocalDateTime.now().plusDays(30) : deadlineAt;
+        String name = projectName == null || projectName.isBlank()
+                ? requireCourse(courseId).getTitle()
+                : projectName;
+        if (taskId != null) {
+            // 变更已发布范围：更新原任务对象并同步实例
+            CoursePublishPort.ScopeChange change =
+                    coursePublishPort.updateScope(courseId, taskId, name, deadline, targets);
+            return new PublishWithTargetsResult(version, change.total(), change.added(), change.removed());
+        }
+        int assigned = coursePublishPort.publishToLearners(courseId, name, deadline, targets);
+        return new PublishWithTargetsResult(version, assigned, assigned, 0);
+    }
+
+    public record PublishWithTargetsResult(CourseVersion version, int assignedCount,
+                                           int addedCount, int removedCount) {
+    }
+
+    /** 有草稿则发布，没有则返回当前发布版本（用于仅变更发布范围） */
+    private CourseVersion publishOrCurrent(Long courseId) {
+        CourseVersion draft = versionMapper.selectOne(Wrappers.<CourseVersion>lambdaQuery()
+                .eq(CourseVersion::getCourseId, courseId)
+                .eq(CourseVersion::getStatus, "DRAFT")
+                .orderByDesc(CourseVersion::getVersionNo)
+                .last("limit 1"));
+        if (draft != null) {
+            return publish(courseId);
+        }
+        Course course = requireCourse(courseId);
+        CourseVersion current = course.getLatestVersionId() == null ? null
+                : versionMapper.selectById(course.getLatestVersionId());
+        if (current == null) {
+            throw new BizException(ErrorCode.STATE_CONFLICT, "学习项目尚未发布");
+        }
+        return current;
     }
 
     /** 发布：DRAFT → PUBLISHED，旧发布版本归档；发布后内容冻结 */
@@ -240,6 +389,50 @@ public class CourseService implements ContentQueryService {
     }
 
     @Override
+    public List<ContentText> contentTexts(Long courseId, List<Long> assetIds) {
+        List<ContentText> result = new ArrayList<>();
+        if (courseId != null) {
+            Course course = requireCourse(courseId);
+            Long versionId = course.getLatestVersionId() != null
+                    ? course.getLatestVersionId()
+                    : latestPublishedVersionId(courseId);
+            if (versionId != null) {
+                List<CourseItem> items = itemMapper.selectList(Wrappers.<CourseItem>lambdaQuery()
+                        .eq(CourseItem::getCourseVersionId, versionId)
+                        .orderByAsc(CourseItem::getSortNo));
+                for (CourseItem item : items) {
+                    String text = stripHtml(item.getContentHtml());
+                    if (text.isBlank()) {
+                        ResAsset asset = item.getAssetId() == null ? null : assetMapper.selectById(item.getAssetId());
+                        text = asset == null ? "" : "本节内容围绕「" + asset.getTitle() + "」展开";
+                    }
+                    result.add(new ContentText(item.getAssetId(), item.getTitle(),
+                            course.getCategory(), text));
+                }
+            }
+        }
+        if (assetIds != null && !assetIds.isEmpty()) {
+            List<ResAsset> assets = assetMapper.selectBatchIds(assetIds);
+            for (ResAsset asset : assets) {
+                result.add(new ContentText(asset.getId(), asset.getTitle(), null,
+                        "本资源主题为「" + asset.getTitle() + "」，属于" + asset.getType() + "类型学习材料"));
+            }
+        }
+        return result;
+    }
+
+    private String stripHtml(String html) {
+        if (html == null || html.isBlank()) {
+            return "";
+        }
+        return html.replaceAll("<[^>]+>", " ")
+                .replace("&nbsp;", " ")
+                .replace("&amp;", "&")
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
+
+    @Override
     public CourseOutline outline(Long courseVersionId) {
         CourseVersion version = versionMapper.selectById(courseVersionId);
         if (version == null) {
@@ -287,6 +480,7 @@ public class CourseService implements ContentQueryService {
         entity.setCourseVersionId(courseVersionId);
         entity.setParentId(parentId);
         entity.setTitle(chapter.title());
+        entity.setDescription(chapter.description());
         entity.setSortNo(sortNo);
         chapterMapper.insert(entity);
 
@@ -337,7 +531,8 @@ public class CourseService implements ContentQueryService {
         return UserContext.get() == null ? null : UserContext.get().accountId();
     }
 
-    public record ChapterDto(String title, List<ItemDto> items, List<ChapterDto> children) {
+    public record ChapterDto(String title, String description, List<ItemDto> items,
+                             List<ChapterDto> children) {
     }
 
     public record ItemDto(String title, Long assetId, String contentHtml, Boolean required, Integer durationSec) {

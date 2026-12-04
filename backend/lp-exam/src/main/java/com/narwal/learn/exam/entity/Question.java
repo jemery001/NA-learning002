@@ -21,6 +21,10 @@ public class Question {
     private java.math.BigDecimal score;
     private String analysis;
     private String status;
+    /** 面向学员组织（JSON：deptIds/tagIds/accountIds） */
+    private String targetScope;
+    /** 生成来源资源（逗号分隔的 assetId） */
+    private String sourceAssets;
     private java.time.LocalDateTime createdAt;
     private java.time.LocalDateTime updatedAt;
 }

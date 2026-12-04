@@ -35,6 +35,20 @@ public class AccountController {
         return Result.ok(PageResult.of(page.getRecords(), page.getTotal(), pageNum, pageSize));
     }
 
+    /** 人员选择器（任务下发 / 学习项目发布）：有任务或内容权限即可查，仅返回必要字段 */
+    @GetMapping("/options")
+    @RequirePerm({"org:manage", "task:manage", "course:manage"})
+    public Result<List<AccountOption>> options(@RequestParam(required = false) String keyword) {
+        List<AccountOption> options = accountService.options(keyword).stream()
+                .map(account -> new AccountOption(account.getId(), account.getName(), account.getDeptId(),
+                        account.getMobileMasked()))
+                .toList();
+        return Result.ok(options);
+    }
+
+    public record AccountOption(Long id, String name, Long deptId, String mobileMasked) {
+    }
+
     @PostMapping
     @RequirePerm("org:manage")
     public Result<Account> create(@RequestBody CreateAccountRequest request) {

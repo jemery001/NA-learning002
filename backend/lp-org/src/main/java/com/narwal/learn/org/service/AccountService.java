@@ -67,6 +67,16 @@ public class AccountService implements OrgQueryService {
         return accountMapper.selectPage(new Page<>(pageNum, pageSize), query);
     }
 
+    /** 轻量人员检索：供任务下发、学习项目发布选择「个人」使用（只返回必要字段） */
+    public List<Account> options(String keyword) {
+        return accountMapper.selectList(Wrappers.<Account>lambdaQuery()
+                .eq(Account::getStatus, "ACTIVE")
+                .and(keyword != null && !keyword.isBlank(),
+                        wrapper -> wrapper.like(Account::getName, keyword).or().like(Account::getUserNo, keyword))
+                .orderByAsc(Account::getId)
+                .last("limit 50"));
+    }
+
     public Account getAccount(Long accountId) {
         return accountMapper.selectById(accountId);
     }

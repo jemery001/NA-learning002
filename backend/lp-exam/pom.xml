@@ -24,5 +24,9 @@
       <groupId>com.narwal</groupId>
       <artifactId>lp-task</artifactId>
     </dependency>
+    <dependency>
+      <groupId>com.narwal</groupId>
+      <artifactId>lp-content</artifactId>
+    </dependency>
   </dependencies>
 </project>

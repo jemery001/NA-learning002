@@ -29,6 +29,13 @@ public class TaskController {
         this.orgQueryService = orgQueryService;
     }
 
+    /** 已发布范围回显：学习项目编辑/再次发布时带上现有对象 */
+    @GetMapping("/publish-scope")
+    @RequirePerm({"course:manage", "task:manage"})
+    public Result<TaskService.PublishScope> publishScope(@RequestParam Long courseId) {
+        return Result.ok(taskService.publishScope(courseId));
+    }
+
     @GetMapping
     @RequirePerm({"task:manage", "report:view", "report:view:all"})
     public Result<PageResult<Task>> page(@RequestParam(required = false) String keyword,

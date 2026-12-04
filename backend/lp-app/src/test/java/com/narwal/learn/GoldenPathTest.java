@@ -53,9 +53,15 @@ class GoldenPathTest {
         assertThat(publish.path("data").path("totalCount").asInt()).isEqualTo(1);
 
         // 4. 学员进入任务（首次触达快照）
-        JsonNode myTasks = call(get("/api/v1/my/tasks"), learnerToken, null, 200);
-        assertThat(myTasks.path("data").path("total").asInt()).isEqualTo(1);
-        long assignmentId = myTasks.path("data").path("list").get(0).path("assignmentId").asLong();
+        // 其他用例可能给同一学员下发任务，这里按任务名精确定位
+        JsonNode myTasks = call(get("/api/v1/my/tasks?pageNum=1&pageSize=50"), learnerToken, null, 200);
+        long assignmentId = 0;
+        for (JsonNode item : myTasks.path("data").path("list")) {
+            if ("2026 信息安全培训".equals(item.path("taskName").asText())) {
+                assignmentId = item.path("assignmentId").asLong();
+            }
+        }
+        assertThat(assignmentId).isGreaterThan(0);
 
         JsonNode enter = call(post("/api/v1/my/tasks/" + assignmentId + "/enter"), learnerToken, null, 200);
         assertThat(enter.path("data").path("state").asText()).isEqualTo("IN_PROGRESS");

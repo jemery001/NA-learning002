@@ -35,7 +35,8 @@ public class CourseController {
     @PostMapping
     @RequirePerm("course:manage")
     public Result<Course> create(@RequestBody CourseRequest request) {
-        return Result.ok(courseService.create(request.title(), request.category(), request.chapters()));
+        return Result.ok(courseService.create(request.title(), request.category(), request.passMode(),
+                request.stageUnlock(), request.displayStyle(), request.resourceCategory(), request.chapters()));
     }
 
     @GetMapping("/{id}")
@@ -46,13 +47,31 @@ public class CourseController {
     @PutMapping("/{id}")
     @RequirePerm("course:manage")
     public Result<CourseVersion> edit(@PathVariable Long id, @RequestBody CourseRequest request) {
-        return Result.ok(courseService.edit(id, request.title(), request.category(), request.chapters()));
+        return Result.ok(courseService.edit(id, request.title(), request.category(), request.passMode(),
+                request.stageUnlock(), request.displayStyle(), request.resourceCategory(), request.chapters()));
     }
 
     @PostMapping("/{id}/publish")
     @RequirePerm("course:manage")
-    public Result<CourseVersion> publish(@PathVariable Long id) {
-        return Result.ok(courseService.publish(id));
+    public Result<CourseService.PublishWithTargetsResult> publish(
+            @PathVariable Long id,
+            @RequestBody(required = false) PublishRequest request) {
+        if (request == null || request.targets() == null || request.targets().isEmpty()) {
+            return Result.ok(new CourseService.PublishWithTargetsResult(courseService.publish(id), 0, 0, 0));
+        }
+        List<com.narwal.learn.common.port.CoursePublishPort.Target> targets = request.targets().stream()
+                .map(target -> new com.narwal.learn.common.port.CoursePublishPort.Target(
+                        target.type(), target.id()))
+                .toList();
+        return Result.ok(courseService.publishWithTargets(id, request.name(), request.deadlineAt(), targets,
+                request.taskId()));
+    }
+
+    public record PublishTarget(String type, Long id) {
+    }
+
+    public record PublishRequest(String name, java.time.LocalDateTime deadlineAt, List<PublishTarget> targets,
+                                 Long taskId) {
     }
 
     @PostMapping("/{id}/offline")
@@ -79,6 +98,8 @@ public class CourseController {
         return Result.ok(courseService.outline(versionId));
     }
 
-    public record CourseRequest(String title, String category, List<CourseService.ChapterDto> chapters) {
+    public record CourseRequest(String title, String category, Integer passMode, Integer stageUnlock,
+                                String displayStyle, String resourceCategory,
+                                List<CourseService.ChapterDto> chapters) {
     }
 }

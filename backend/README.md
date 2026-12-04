@@ -103,7 +103,7 @@ lp-app       启动器、配置、H2/MySQL 建表与种子数据、集成测试
 `GET|POST /api/v1/accounts`、`POST /accounts/import`、`PATCH /accounts/{id}/disable|enable`、`PUT /accounts/{id}/mobile`、`GET|POST /depts`、`GET|POST /tags`、`POST /tags/{id}/members`
 
 **资源与课程**
-`POST /assets/upload/init`、`POST /assets/upload/complete`、`GET /assets`、`GET /assets/{id}/play-token`、`DELETE /assets/{id}`、
+`POST /assets/upload/file`（multipart 真实上传）、`POST /assets/upload/init`、`POST /assets/upload/complete`、`GET /assets`、`GET /assets/{id}/play-token`、`DELETE /assets/{id}`、
 `GET|POST /courses`、`GET|PUT /courses/{id}`、`POST /courses/{id}/publish|offline|copy`、`GET /courses/{id}/versions`、`GET /courses/versions/{vid}/outline`
 
 **题库与试卷**
@@ -135,11 +135,11 @@ lp-app       启动器、配置、H2/MySQL 建表与种子数据、集成测试
 | MySQL 8 主从 | H2（MySQL 模式，内存库） | `application.yml` 的 datasource + `learn.db.type=mysql`；建表脚本见 `lp-app/src/main/resources/db/schema.sql`（可移植子集），MySQL 索引见 `docs/sql/schema-mysql-index.sql` |
 | Redis 7 | `MemoryCacheStore`（单机） | 新增 `RedisCacheStore implements CacheStore`，`learn.cache.type=redis` |
 | RocketMQ 5 | 进程内 `ApplicationEventPublisher` | 替换 `OutboxRelay#relay` 的 publish 与消费端监听，outbox/幂等表不动 |
-| MinIO / OSS | `LocalStorageService`（HMAC 签名地址） | 实现 `StorageService`，接预签名 API |
+| MinIO / OSS | `LocalStorageService`：真实落盘到 `learn.storage.local-dir`，`/files/**` 带签名校验并支持 Range | 实现 `StorageService` 换预签名直传，`/files` 与拦截器整体移除 |
 | XXL-Job | `@Scheduled`（outbox relay / 逾期扫描 / 考试超时扫描） | 迁移为 XXL-Job handler，逻辑不变 |
 | 钉钉免登 | 按 `DINGTALK` 身份匹配的入口（未调开放平台） | `AuthService#dingtalkLogin` 内补 code→userid |
 | Excel 导入导出 | JSON 结构化导入 + UTF-8 BOM CSV 导出 | 引入 EasyExcel 后替换 Controller 出入口，Service 复用 |
-| 转码 Worker | 上传完成直接置 `READY` | `AssetService#completeUpload` 改为投递 `asset.uploaded` 并起 Worker |
+| 转码 Worker | 上传完成直接置 `READY`（未转码） | `AssetService#uploadFile` 改为投递 `asset.uploaded` 并起 Worker |
 | 埋点 `track_event` | 未建表（仅 outbox 业务事件） | 按方案 11.5 补表与批量上报通道 |
 
 ---
